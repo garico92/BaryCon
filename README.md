@@ -53,8 +53,8 @@ col.summary().pprint(max_lines=-1)                 # cosmology, aperture, mass p
 gas = col.filter(quantity="f_gas", delta="500c", region="sphere")
 gas = gas.homogenize(cosmology="Planck18")         # explicit and logged
 print(gas["Vikhlinin2006"].history)
-ax = gas.plot("f_gas", universal=0.157)            # x="z" for redshift
-ax = gas.plot("f_gas", x="z")
+ax_m = gas.plot("f_gas", universal=0.157)          # f_gas vs M500: overplot mass-dependent models here
+ax_z = gas.plot("f_gas", x="z")                    # f_gas vs redshift, on its own axes
 
 # overdensity changes are model dependent: you must say what you assume
 g200 = gas.filter(data_type="points").to_delta("200c", eta_gas=0.3)
