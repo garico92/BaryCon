@@ -66,7 +66,7 @@ stars = col.filter(quantity="f_star").to_imf("chabrier")
 
 # fitting (power_law | saturating | double_power_law_z), optionally with intrinsic scatter
 res = hse.fit("saturating", scatter=True)
-print(res.summary()); res.plot()
+print(res.summary()); res.plot(ax=ax_m)
 
 tab = gas.to_table("f_gas", h_units=True)         # one long table for your own fits
 print(col.bibtex())                                # cite what you use
