@@ -209,8 +209,8 @@ def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend
         ax.set_xlabel(rf"$M_{{\rm {dl}}}\ [{unit}]$")
     ax.set_ylabel(_YLABEL.get(quantity, quantity) + rf" $(<r_{{\rm {dl}}})$")
     ax.grid(alpha=0.25, lw=0.5)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
+    #for s in ("top", "right"):
+    #    ax.spines[s].set_visible(False)
     if legend:
         fam = [Line2D([], [], ls="", marker=PROXY_MARKERS[k][0], color="#52514e", mec="white", ms=6,
                       label=PROXY_MARKERS[k][1]) for k in PROXY_MARKERS if k in families]
