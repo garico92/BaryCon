@@ -64,9 +64,10 @@ hse = gas.filter(mass_proxy="hydrostatic")
 hse_b = bc.Collection(e.apply_hse_bias(0.2) for e in hse)
 stars = col.filter(quantity="f_star").to_imf("chabrier")
 
+ax_Mb = hse_b.plot("f_gas", universal=0.157)
 # fitting (power_law | saturating | double_power_law_z), optionally with intrinsic scatter
-res = hse.fit("saturating", scatter=True)
-print(res.summary()); res.plot()
+res = hse_b.fit("saturating", scatter=True)
+print(res.summary()); res.plot(ax = ax_Mb)
 
 tab = gas.to_table("f_gas", h_units=True)         # one long table for your own fits
 print(col.bibtex())                                # cite what you use
