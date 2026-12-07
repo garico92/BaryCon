@@ -71,6 +71,14 @@ print(res.summary()); res.plot(ax = ax_Mb)
 
 tab = gas.to_table("f_gas", h_units=True)         # one long table for your own fits
 print(col.bibtex())                                # cite what you use
+
+## Select 2 datsets among all and homogenize cosmology
+mycol = bc.load().filter(
+     ids=["Wicker2023", "Arnaud2007"],
+     quantity="f_gas",
+     delta="500c",
+     ).homogenize(cosmology="Planck18")
+
 ```
 
 Command line: `barycon list --quantity f_star`, `barycon info Kravtsov2018`,
