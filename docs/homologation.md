@@ -112,7 +112,7 @@ entries do not yet record their IMF (`needs_check`).
 
 ICL: Gonzalez+13 and Kravtsov+18 include it; Chiu+18, Giodini+09 and Zhang+11 do not. Chiu+18
 also integrates satellites only down to 1e10 M☉. These differences explain part of the factor
-of ~2 offset between SPT and the low-z samples in `docs/figures/stellar_fractions_500c.png`.
+of ~2 offset between SPT and the low-z samples in `paper/stellar_fractions_500c.png`.
 
 ## 5. Per-entry assumptions (first release)
 
