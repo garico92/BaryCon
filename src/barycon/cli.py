@@ -28,14 +28,35 @@ def main(argv=None):
     elif a.cmd == "info":
         print(load(include_pending=True)[a.id].info())
     elif a.cmd == "validate":
+        from pathlib import Path
+
+        import jsonschema
+
+        from .schema import SCHEMA, check_entry
+
+        installed = load(include_pending=True)
         bad = 0
         for f in a.files:
             try:
-                e = read_entry(f, validate=True)
-                print(f"OK    {f}  ({e.id})")
+                e = read_entry(f, validate=False)
             except Exception as err:
                 bad += 1
                 print(f"FAIL  {f}: {err}")
+                continue
+            here = Path(f).resolve()
+            others = [x.id for x in installed if x.path is None or Path(x.path).resolve() != here]
+            problems = [
+                f"{'.'.join(map(str, err.path)) or 'meta'}: {err.message}"
+                for err in jsonschema.Draft202012Validator(SCHEMA).iter_errors(e.meta)
+            ]
+            problems += check_entry(e, other_ids=others)
+            if problems:
+                bad += 1
+                print(f"FAIL  {f}  ({e.id})")
+                for msg in problems:
+                    print(f"      - {msg}")
+            else:
+                print(f"OK    {f}  ({e.id})")
         sys.exit(1 if bad else 0)
     elif a.cmd == "bib":
         print(load().bibtex())
