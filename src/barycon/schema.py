@@ -26,6 +26,7 @@ SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "BaryCon entry metadata",
     "type": "object",
+    "additionalProperties": False,
     "required": [
         "id", "reference", "url", "description", "kind", "data_type",
         "quantities", "aperture", "mass", "cosmology", "redshift", "extracted",
@@ -45,6 +46,7 @@ SCHEMA = {
         "derived_quantities": {"type": "array", "items": {"enum": QUANTITIES}},
         "aperture": {
             "type": "object",
+            "additionalProperties": False,
             "required": ["delta", "region"],
             "properties": {
                 "delta": {"type": "string", "pattern": r"^(\d+[cm]|vir)$"},
@@ -55,6 +57,7 @@ SCHEMA = {
         },
         "mass": {
             "type": "object",
+            "additionalProperties": False,
             "required": ["column", "definition", "proxy", "unit"],
             "properties": {
                 "column": {"type": "string"},
@@ -67,6 +70,7 @@ SCHEMA = {
         },
         "cosmology": {
             "type": "object",
+            "additionalProperties": False,
             "required": ["H0", "Om0"],
             "properties": {
                 "H0": {"type": "number", "minimum": 40, "maximum": 100},
@@ -77,6 +81,7 @@ SCHEMA = {
         },
         "stellar": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
                 "imf": {"enum": ["chabrier", "salpeter", "kroupa", "diet_salpeter", None]},
                 "includes_bcg": {"type": ["boolean", "null"]},
@@ -85,6 +90,7 @@ SCHEMA = {
         },
         "redshift": {
             "type": "object",
+            "additionalProperties": False,
             "required": ["min", "max"],
             "properties": {
                 "min": {"type": ["number", "null"]},
@@ -109,3 +115,43 @@ SCHEMA = {
 def validate_meta(meta: dict) -> None:
     """Raise :class:`jsonschema.ValidationError` if ``meta`` is invalid."""
     jsonschema.validate(meta, SCHEMA)
+
+
+def check_entry(entry, other_ids=()) -> list[str]:
+    """Consistency checks beyond the schema; returns a list of problems (empty if OK).
+
+    ``entry`` is a Dataset or Relation; ``other_ids`` are the ids of the *other*
+    entries in the collection, used to catch id collisions.
+    """
+    from pathlib import Path
+
+    import numpy as np
+
+    problems = []
+    meta = entry.meta
+    if entry.path is not None and Path(entry.path).stem != entry.id:
+        problems.append(f"file name '{Path(entry.path).stem}' must equal the id '{entry.id}'")
+    if entry.id in set(other_ids):
+        problems.append(f"id '{entry.id}' is already used by another entry")
+    doi = meta.get("doi")
+    if doi and not str(doi).startswith("10."):
+        problems.append(f"doi '{doi}' does not look like a DOI (it should start with '10.')")
+    table = getattr(entry, "table", None)
+    if table is not None:
+        cols = table.colnames
+        mc = meta["mass"]["column"]
+        if mc not in cols:
+            problems.append(f"mass.column '{mc}' is not a column (columns: {cols})")
+        for q in meta["quantities"]:
+            if q not in cols:
+                problems.append(f"quantity '{q}' is not a column")
+        zr = meta["redshift"]
+        if "z" in cols and zr.get("min") is not None and zr.get("max") is not None:
+            z = np.asarray(table["z"], float)
+            zmin, zmax = np.nanmin(z), np.nanmax(z)
+            if zmin < zr["min"] - 1e-3 or zmax > zr["max"] + 1e-3:
+                problems.append(
+                    f"z column spans {zmin:g}-{zmax:g}, outside redshift.min/max "
+                    f"{zr['min']:g}-{zr['max']:g}"
+                )
+    return problems

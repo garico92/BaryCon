@@ -240,3 +240,45 @@ def test_plot_collection_runs():
     assert short_label(bc.load()["Landry2013_2500c"]) == "Landry+13"
     assert dataset_color(bc.load()["Landry2013_2500c"]) == dataset_color(bc.load()["Landry2013"])
     plt.close(fig)
+
+
+# --- checks added after PR #1 (Akino2022 points) -------------------------------
+
+def test_check_entry_clean(col):
+    from barycon.schema import check_entry
+    ids = [e.id for e in col]
+    for e in col:
+        others = [i for i in ids if i != e.id]
+        assert check_entry(e, other_ids=others) == [], e.id
+
+
+def test_no_duplicate_bibtex_keys():
+    import re
+    bib = (bc.data_dir() / "references.bib").read_text()
+    keys = re.findall(r"^@\w+\{([^,]+),", bib, flags=re.M)
+    dups = sorted({k for k in keys if keys.count(k) > 1})
+    assert not dups, f"duplicate BibTeX keys: {dups}"
+
+
+def test_validator_catches_common_mistakes(col, tmp_path):
+    """The mistakes in the first version of PR #1 must all be reported."""
+    import copy
+    import jsonschema
+    from barycon.schema import check_entry
+
+    good = col["Mulroy2019"]
+    # unquoted comma in a YAML flow mapping -> stray key in `mass`
+    meta = copy.deepcopy(good.meta)
+    meta["mass"]["not bias corrected WL"] = None
+    with pytest.raises(jsonschema.ValidationError):
+        bc.validate_meta(meta)
+
+    meta = copy.deepcopy(good.meta)
+    meta["id"] = "Mulroy2019"  # collides with the installed entry
+    meta["doi"] = "2019MNRAS.484...60M"  # bibcode in the doi field
+    meta["mass"]["column"] = "M_500"  # not a column
+    meta["redshift"]["min"] = 0.2  # table starts at z = 0.15
+    bad = Dataset(good.table.copy(), meta, path=tmp_path / "Mulroy_2019.ecsv")
+    msgs = " | ".join(check_entry(bad, other_ids=["Mulroy2019"]))
+    for needle in ["file name", "already used", "doi", "mass.column", "redshift"]:
+        assert needle in msgs, (needle, msgs)
