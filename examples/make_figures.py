@@ -20,7 +20,7 @@ from barycon.plotting import DATASET_COLORS
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "docs/figures")
 OUT.mkdir(parents=True, exist_ok=True)
 LEGACY = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-plt.rcParams.update({"font.size": 11, "axes.labelsize": 12})
+plt.rcParams.update({"font.size": 11, "axes.labelsize": 12, "xtick.top": True, "ytick.right": True})
 
 from astropy.cosmology import Planck18
 FB = Planck18.Ob0 / (Planck18.Om0 - Planck18.Onu0)  # baryons / cold matter, as in the legacy plots
@@ -30,8 +30,12 @@ col = bc.load()
 # Paper figures: full text width of the JOSS template (~13.6 cm) and 10 pt text, so that
 # labels, ticks and legends print at the size of the body text.
 TEXTWIDTH = 5.36  # inches
-PAPER_RC = {"font.size": 10, "axes.labelsize": 10, "xtick.labelsize": 10, "ytick.labelsize": 10,
-            "legend.fontsize": 10, "legend.title_fontsize": 10, "mathtext.fontset": "dejavusans"}
+# Plain matplotlib look (style "default", so a local matplotlibrc does not leak in), axis labels a
+# bit larger than the rest, and ticks on all four sides.
+PAPER_RC = {"font.size": 10, "axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10,
+            "legend.fontsize": 10, "legend.title_fontsize": 10, "mathtext.fontset": "dejavusans",
+            "font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"], "text.usetex": False,
+            "xtick.top": True, "ytick.right": True}
 
 
 def save(fig, name):
@@ -42,7 +46,7 @@ def save(fig, name):
 
 # ------------------------------------------------------------------ gas, r500c
 gas = col.filter(quantity="f_gas", delta="500c", region="sphere").homogenize("Planck18")
-with plt.rc_context(PAPER_RC):
+with plt.style.context("default"), plt.rc_context(PAPER_RC):
     fig, ax = plt.subplots(figsize=(TEXTWIDTH, 5.6), layout="constrained")
     gas.plot("f_gas", ax=ax, universal=FB, legend_ncol=4)
     ax.set_xlim(10**12.5, 3e15)
@@ -58,7 +62,7 @@ for e in stars:
     else:  # Reyes2012: isolated central galaxies -> essentially all stars in the central galaxy
         st500.append(e.to_delta("500c", f_bcg=lambda M: 0.99 * np.ones_like(M)))
 st500 = bc.Collection(st500)
-with plt.rc_context(PAPER_RC):
+with plt.style.context("default"), plt.rc_context(PAPER_RC):
     fig, ax = plt.subplots(figsize=(TEXTWIDTH, 4.6), layout="constrained")
     st500.plot("f_star", ax=ax, proxy_legend_loc="lower center", legend_ncol=4)
     ax.set_yscale("log")
@@ -166,9 +170,6 @@ if LEGACY is not None:
         ax.text(v + (1 if v >= 0 else -1), yi, f"{v:+.1f}%", va="center", ha="left" if v >= 0 else "right",
                 fontsize=9, color="#0b0b0b")
     ax.set(xlabel="change w.r.t. legacy value [%]", title="(d) size of each correction", xlim=(-50, 40))
-    for a in axs.flat:
-        for s in ("top", "right"):
-            a.spines[s].set_visible(False)
     fig.savefig(OUT / "legacy_vs_fixed.png", dpi=160)
 
 print("figures written to", OUT)

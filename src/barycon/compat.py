@@ -177,6 +177,8 @@ class BaryonFractions:
             ax.axhline(self.f_universal, color="k", alpha=0.7, label=r"$\Omega_{\rm b}/\Omega_{\rm m}$")
         res.plot(ax=ax, **plot_kwargs)
         ax.set_xscale("log")
+        from .plotting import style_axes
+        style_axes(ax)
         return ax.get_figure(), ax
 
     # ------------------------------------------------------------- plotting
