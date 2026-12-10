@@ -56,6 +56,7 @@ __all__ = [
     "radius_ratio",
     "convert_gas_fraction_aperture",
     "convert_stellar_fraction_aperture",
+    "fraction_errors",
     "fbcg_akino22",
     "IMF_TO_CHABRIER",
     "imf_factor",
@@ -353,3 +354,55 @@ def imf_factor(imf_from: str, imf_to: str = "chabrier") -> float:
     if a not in f or b not in f:
         raise KeyError(f"Unknown IMF; known: {sorted(f)}")
     return f[a] / f[b]
+
+
+def fraction_errors(M_part, M_part_err, M_tot, M_tot_err):
+    """Fraction ``f = M_part / M_tot`` and its 1-sigma errors, by linear error propagation.
+
+    Use it to (re)compute a gas or stellar fraction from tabulated masses, e.g. with your
+    own total masses. ``M_part`` and ``M_tot`` are assumed independent.
+
+    Parameters
+    ----------
+    M_part, M_tot : float or array
+        Component mass (gas, stars, BCG, ...) and total mass, in the same units.
+    M_part_err, M_tot_err : float, array, or tuple ``(lower, upper)``
+        1-sigma errors as magnitudes (not bounds). A single value or array means a
+        symmetric error; a ``tuple`` of two values or arrays means an asymmetric error.
+
+    Returns
+    -------
+    f, f_lo, f_hi : arrays
+        The fraction and its lower and upper 1-sigma errors (magnitudes). Because f falls
+        as M_tot grows, ``f_lo`` combines the lower error of ``M_part`` with the *upper*
+        error of ``M_tot``, and ``f_hi`` the other way round.
+
+    Notes
+    -----
+    First-order propagation is only reliable for small relative errors: it becomes
+    meaningless once sigma(M_tot)/M_tot approaches 1 (then the lower bound of f can be
+    negative).
+
+    Examples
+    --------
+    >>> f, lo, hi = fraction_errors(1.0e13, (0.1e13, 0.2e13), 1.0e14, 0.1e14)
+    >>> round(float(f), 3), round(float(lo), 4), round(float(hi), 4)
+    (0.1, 0.0141, 0.0224)
+    """
+    def _split(err):
+        if isinstance(err, tuple):
+            if len(err) != 2:
+                raise ValueError("an asymmetric error must be a (lower, upper) tuple")
+            lo, hi = err
+        else:
+            lo = hi = err
+        return np.asarray(lo, dtype=float), np.asarray(hi, dtype=float)
+
+    num = np.asarray(M_part, dtype=float)
+    den = np.asarray(M_tot, dtype=float)
+    num_lo, num_hi = _split(M_part_err)
+    den_lo, den_hi = _split(M_tot_err)
+    f = num / den
+    f_lo = f * np.hypot(num_lo / num, den_hi / den)
+    f_hi = f * np.hypot(num_hi / num, den_lo / den)
+    return f, f_lo, f_hi

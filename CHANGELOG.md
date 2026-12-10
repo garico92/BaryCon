@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (2026-12)
+- New data: Akino+22 per-cluster gas fractions for the 136 HSC-XXL systems (`Akino2022_clusters`,
+  M. Douspis / D. Eckert), with gas masses within the weak-lensing R500. The fitted relations of the
+  same paper are renamed `Akino2022` → `Akino2022_relation`; their cosmology is corrected to
+  Ωm = 0.28, ΩΛ = 0.72.
+- `barycon.fraction_errors`: a fraction and its 1-sigma errors from component and total masses
+  (linear propagation, symmetric or asymmetric errors). `tools/migrate_from_text.py` uses it for
+  every entry that derives fractions (Chiu+18, Kravtsov+18, Mulroy+19, Khalil+26, Akino+22); the
+  rebuilt entries are unchanged.
+- `barycon validate` lists every problem in a file and also checks file name = id, unique ids,
+  mass/quantity columns, DOI format and redshift range; unknown metadata keys are rejected.
+- Plots: ticks on all four sides, no grid, f_∗ label (`barycon.plotting.style_axes`).
+- CI on Python 3.11–3.13 (`requires-python >= 3.11`).
+
 ## Unreleased (2026-11-09)
 - Plots: colour identifies the publication (fixed across figures), marker the mass-proxy family
   (hydrostatic, WL / WL-calibrated, X-ray or SZ scaling relation, dynamics).

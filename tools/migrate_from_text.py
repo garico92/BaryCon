@@ -25,6 +25,8 @@ from astropy import units as u
 from astropy.cosmology import FlatLambdaCDM
 from astropy.table import Table
 
+from barycon.conversions import fraction_errors
+
 TODAY = "2026-11-06"
 CONTRIB = ["G. Aricò", "M. Douspis"]
 
@@ -71,12 +73,6 @@ def _ap(delta="500c", region="sphere", r_inner=None, r_outer=1.0):
 def _mass(column, definition, proxy, details="", pM=1.0):
     return dict(column=column, definition=definition, proxy=proxy, proxy_details=details,
                 unit="Msun", distance_exponent=pM)
-
-
-def _ratio_err(num, dnum, den, dden):
-    """1-sigma error of num/den for uncorrelated errors."""
-    r = num / den
-    return r * np.sqrt((dnum / num) ** 2 + (dden / den) ** 2)
 
 
 # ---------------------------------------------------------------------------
@@ -148,8 +144,8 @@ def chiu2018(src, out):
     M, dM = d["M500"] * 1e14, d["M500_err"] * 1e14
     Mg, dMg = d["MICM"] * 1e13, d["MICM_err"] * 1e13
     Ms, dMs = d["Mstar"] * 1e12, d["Mstar_err"] * 1e12
-    fg, fs = Mg / M, Ms / M
-    efg, efs = _ratio_err(Mg, dMg, M, dM), _ratio_err(Ms, dMs, M, dM)
+    fg, efg, _ = fraction_errors(Mg, dMg, M, dM)
+    fs, efs, _ = fraction_errors(Ms, dMs, M, dM)
     t = Table({"name": d["Name"], "z": d["z"], "R_500c_arcmin": d["R500"],
                "M_500c": M, "M_500c_lo": dM, "M_500c_hi": dM,
                "M_gas_500c": Mg, "M_star_500c": Ms,
@@ -325,13 +321,14 @@ def kravtsov2018(src, out):
     Msat, dMsat = d[:, 9] * 1e12, d[:, 10] * 1e12
     Ms = Mbcg + Msat
     dMs = np.hypot(dMbcg, dMsat)
+    fs, efs, _ = fraction_errors(Ms, dMs, M, dM)
+    fb, efb, _ = fraction_errors(Mbcg, dMbcg, M, dM)
     t = Table({"name": names, "z": z, "R_500c_kpc": d[:, 0],
                "M_500c": M, "M_500c_lo": dM, "M_500c_hi": dM,
                "M_gas_500c_tentative": d[:, 3] * 1e13,
                "M_star_bcg": Mbcg, "M_star_sat": Msat,
-               "f_star": Ms / M, "f_star_lo": _ratio_err(Ms, dMs, M, dM), "f_star_hi": _ratio_err(Ms, dMs, M, dM),
-               "f_bcg": Mbcg / M, "f_bcg_lo": _ratio_err(Mbcg, dMbcg, M, dM),
-               "f_bcg_hi": _ratio_err(Mbcg, dMbcg, M, dM)})
+               "f_star": fs, "f_star_lo": efs, "f_star_hi": efs,
+               "f_bcg": fb, "f_bcg_lo": efb, "f_bcg_hi": efb})
     _write_ecsv(t, _meta(
         id="Kravtsov2018",
         reference="Kravtsov, A. V., Vikhlinin, A. A., Meshcheryakov, A. V. 2018, Astronomy Letters, 44, 8",
@@ -428,11 +425,11 @@ def mulroy2019(src, out):
     d = np.genfromtxt(src / "Mulroy_2019.dat", dtype=None, names=True, encoding="utf-8", skip_header=26)
     M, Mp, Mm = d["M_post"] * 1e14, d["M_post_err_plus"] * 1e14, d["M_post_err_minus"] * 1e14
     Mg, Mgp, Mgm = d["Mgas"] * 1e14, d["Mgas_err_plus"] * 1e14, d["Mgas_err_minus"] * 1e14
-    f = Mg / M
+    f, f_lo, f_hi = fraction_errors(Mg, (Mgm, Mgp), M, (Mm, Mp))
     t = Table({"name": d["name"], "z": d["z"],
                "M_500c": M, "M_500c_lo": Mm, "M_500c_hi": Mp,
                "M_500c_WL": d["M_wl"] * 1e14, "M_gas_500c": Mg,
-               "f_gas": f, "f_gas_lo": f * np.hypot(Mgm / Mg, Mp / M), "f_gas_hi": f * np.hypot(Mgp / Mg, Mm / M)})
+               "f_gas": f, "f_gas_lo": f_lo, "f_gas_hi": f_hi})
     _write_ecsv(t, _meta(
         id="Mulroy2019",
         reference="Mulroy, S. L., Farahi, A., Evrard, A. E., et al. 2019, MNRAS, 484, 60",
@@ -616,8 +613,7 @@ def khalil2026(src, out):
         M, dM = d[f"M{k}c_1e13_Msun"] * 1e13, d[f"M{k}c_err_1e13_Msun"] * 1e13
         Mg, dMg = d[f"Mgas_{k}_1e12_Msun"] * 1e12, d[f"Mgas_{k}_err_1e12_Msun"] * 1e12
         ok = np.isfinite(M) & np.isfinite(Mg) & np.isfinite(dMg)
-        fg = Mg / M
-        efg = _ratio_err(Mg, dMg, M, dM)
+        fg, efg, _ = fraction_errors(Mg, dMg, M, dM)
         t = Table({"name": [str(x) for x in d["Group_ID"][ok]], "z": d["z"][ok],
                    f"M_{delta}": M[ok], f"M_{delta}_lo": dM[ok], f"M_{delta}_hi": dM[ok],
                    f"M_gas_{delta}": Mg[ok], "sigma_v": d["sigma_v_km_s"][ok], "N_gal": d["Ngal"][ok],
@@ -642,6 +638,57 @@ def khalil2026(src, out):
                      "f_gas errors propagated assuming independent M and M_gas errors",
                      f"{int((~ok).sum())} groups without a gas-mass measurement at r{delta} dropped"],
         ), out)
+
+
+def akino2022_clusters(src, out):
+    cols = ["Name", "R500", "R500_err", "M500", "M500_err", "Mgas", "Mgas_err_lo", "Mgas_err_hi",
+            "fgas", "fgas_err_lo", "fgas_err_hi", "z"]
+    d = np.genfromtxt(src / "Akino_2022_clusters.dat", names=cols, dtype=None, encoding="utf-8")
+    M, dM = d["M500"] * 1e14, d["M500_err"] * 1e14
+    Mg, Mg_lo, Mg_hi = d["Mgas"] * 1e13, d["Mgas_err_lo"] * 1e13, d["Mgas_err_hi"] * 1e13
+    # recomputed from the tabulated masses, so the stored f_gas is reproducible from the stored
+    # columns; the file's own fgas (from the FITS, full precision) agrees to < 0.3%
+    f, f_lo, f_hi = fraction_errors(Mg, (Mg_lo, Mg_hi), M, dM)
+    assert np.allclose(f, d["fgas"], rtol=3e-3), "f_gas does not match the source table"
+    t = Table({"name": [str(x) for x in d["Name"]], "z": d["z"],
+               "R_500c_kpc": d["R500"], "R_500c_kpc_err": d["R500_err"],
+               "M_500c": M, "M_500c_lo": dM, "M_500c_hi": dM,
+               "M_gas_500c": Mg, "M_gas_500c_lo": Mg_lo, "M_gas_500c_hi": Mg_hi,
+               "f_gas": f, "f_gas_lo": f_lo, "f_gas_hi": f_hi})
+    _write_ecsv(t, _meta(
+        id="Akino2022_clusters",
+        reference="Akino, D., Eckert, D., et al. 2022, Publ. Astron. Soc. Japan, 74, 175",
+        bibcode="2022PASJ...74..175A", doi="10.1093/pasj/psab115", arxiv="2111.10080",
+        url="https://arxiv.org/abs/2111.10080",
+        description="HSC-XXL: per-cluster gas fractions for the 136 XXL groups/clusters, with individual HSC "
+                    "weak-lensing masses (not bias corrected) and gas masses within the weak-lensing R500. "
+                    "The fitted relations from the same paper are in Akino2022_relation.",
+        data_type="points", quantities=["f_gas"], aperture=_ap(),
+        mass=_mass("M_500c", "500c", "weak_lensing", "HSC WL, individual masses, not bias corrected"),
+        cosmology=dict(H0=70.0, Om0=0.28, Ode0=0.72, note="Akino+22, Sect. 1"),
+        redshift=dict(min=float(np.min(d["z"])), max=float(np.max(d["z"])), effective=None),
+        selection="X-ray in XXL",
+        table_source="data/Akino_2022_clusters.dat, transcribed by M. Douspis from mgas_r500wl_121020.fits "
+                     "(D. Eckert, priv. comm.)",
+        status="needs_check",
+        contributors=["M. Douspis", "D. Eckert"],
+        added="2026-12-01",
+        caveats=["individual WL masses are not bias corrected (Akino+22 correct them before fitting); "
+                 "no correction applied here",
+                 "very noisy masses: sigma_M > M for 101/136 systems; f_gas errors are linearly propagated "
+                 "from M_gas and M (independent errors, barycon.fraction_errors), which is unreliable at "
+                 "sigma_M/M ~ 1 (f_gas_lo > f_gas in 110 rows)",
+                 "M_gas is measured within the weak-lensing R500 (Akino+22, Sect. 2.3, Eq. 3) and divided by "
+                 "M_WL, so f_gas and M have correlated scatter through both the mass and the aperture: do not "
+                 "fit these points naively, use Akino2022_relation",
+                 "no aperture correction to the true-mass r500 applied here (Akino+22 apply one, Sect. 3.3 "
+                 "and App. C)",
+                 "data provided by D. Eckert (priv. comm.): permission for public release to be confirmed"],
+        changelog=["2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from "
+                   "data/Akino_2022_clusters.dat; f_gas and its errors recomputed from the tabulated masses "
+                   "(changes < 0.3%)"],
+        overlaps_with=["Akino2022_relation"],
+    ), out)
 
 
 def akino2022(out):
@@ -671,6 +718,9 @@ def akino2022(out):
         status="needs_check",
         caveats=["asymmetric parameter errors treated as independent (covariance not available)",
                  "redshift-evolution term, if any, ignored", "IMF to be recorded"],
+        changelog=["2026-12: renamed Akino2022 -> Akino2022_relation (per-cluster values are in Akino2022_clusters)",
+                   "2026-12: cosmology corrected to Om0 = 0.28, Ode0 = 0.72 (Akino+22, Sect. 1); "
+                   "z range 0.031-1.033 (Sect. 2.1)"],
         overlaps_with=["Akino2022_clusters"],
     ), out)
 
@@ -713,7 +763,7 @@ def main(src, dst):
     obs.mkdir(parents=True, exist_ok=True)
     for fn in (arnaud2007, bulbul2024, chiu2018, ettori2010, giodini2009, gonzalez2013, grandis2024,
                kravtsov2018, landry2013, mantz2022, mulroy2019, reyes2012, sanderson2013, sun2009,
-               vikhlinin2006, wicker2023, zhang2011, khalil2026):
+               vikhlinin2006, wicker2023, zhang2011, khalil2026, akino2022_clusters):
         fn(src, obs)
     akino2022(obs)
     popesso2024(obs)
