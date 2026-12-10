@@ -129,8 +129,10 @@ def check_entry(entry, other_ids=()) -> list[str]:
 
     problems = []
     meta = entry.meta
-    if entry.path is not None and Path(entry.path).stem != entry.id:
-        problems.append(f"file name '{Path(entry.path).stem}' must equal the id '{entry.id}'")
+    stem = Path(entry.path).stem if entry.path is not None else None
+    # templates (*_template.*) are copied and renamed by contributors: their name is not an id
+    if stem is not None and stem != entry.id and not stem.endswith("_template"):
+        problems.append(f"file name '{stem}' must equal the id '{entry.id}'")
     if entry.id in set(other_ids):
         problems.append(f"id '{entry.id}' is already used by another entry")
     doi = meta.get("doi")

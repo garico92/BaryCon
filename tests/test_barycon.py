@@ -250,6 +250,17 @@ def test_check_entry_clean(col):
         assert check_entry(e, other_ids=others) == [], e.id
 
 
+def test_templates_validate():
+    """CI also runs `barycon validate templates/*`: the templates must pass every check."""
+    from pathlib import Path
+    from barycon.schema import check_entry
+    templates = sorted((Path(__file__).resolve().parents[1] / "templates").glob("*_template.*"))
+    assert templates
+    for f in templates:
+        e = bc.read_entry(f, validate=True)
+        assert check_entry(e) == [], f.name
+
+
 def test_no_duplicate_bibtex_keys():
     import re
     bib = (bc.data_dir() / "references.bib").read_text()
