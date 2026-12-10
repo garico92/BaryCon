@@ -17,6 +17,7 @@ from .conversions import (
     convert_mass_definition,
     cosmology_factors,
     fbcg_akino22,
+    fraction_errors,
     imf_factor,
 )
 from .cosmology import get_cosmology
@@ -28,6 +29,6 @@ from .compat import BaryonFractions
 __all__ = [
     "__version__", "__data_version__", "load", "Collection", "Dataset", "Relation",
     "read_entry", "data_dir", "get_cosmology", "cosmology_factors",
-    "convert_mass_definition", "fbcg_akino22", "imf_factor", "validate_meta",
+    "convert_mass_definition", "fbcg_akino22", "fraction_errors", "imf_factor", "validate_meta",
     "fit", "FitResult", "BaryonFractions",
 ]

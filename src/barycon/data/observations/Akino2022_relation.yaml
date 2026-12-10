@@ -12,9 +12,8 @@ meta:
   - IMF to be recorded
   changelog:
   - '2026-12: renamed Akino2022 -> Akino2022_relation (per-cluster values are in Akino2022_clusters)'
-  - '2026-12: cosmology corrected to Om0 = 0.28, Ode0 = 0.72 (Akino+22, Sect. 1); z range 0.031-1.033 (Sect. 2.1)'
-  overlaps_with:
-  - Akino2022_clusters
+  - '2026-12: cosmology corrected to Om0 = 0.28, Ode0 = 0.72 (Akino+22, Sect. 1); z range 0.031-1.033
+    (Sect. 2.1)'
   id: Akino2022_relation
   reference: Akino, D., Eckert, D., Okabe, N., et al. 2022, PASJ, 74, 175
   bibcode: 2022PASJ...74..175A
@@ -55,6 +54,8 @@ meta:
     max: 1.033
     effective: 0.3
   table_source: Appendix E
+  overlaps_with:
+  - Akino2022_clusters
 components:
 - quantity: f_gas
   label: gas

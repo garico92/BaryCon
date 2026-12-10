@@ -24,8 +24,8 @@
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['each survey row was derived under its own cosmology: check whether Grandis+24 homogenised', duplicates information in Chiu2018
-#       and Akino2022_relation -> do not fit jointly, one point per survey at the pivot mass; slope_* columns give the local logarithmic slope,
-#     WtG row has no error and no slope, IMF to be recorded]
+#       and Akino2022_relation -> do not fit jointly, one point per survey at the pivot mass; slope_* columns give the local logarithmic
+#       slope, WtG row has no error and no slope, IMF to be recorded]
 # - changelog: []
 # - {id: Grandis2024}
 # - {reference: 'Grandis, S., et al. 2024, MNRAS (compilation in their Table 1), arXiv:2309.02920'}
