@@ -307,11 +307,11 @@ def grandis2024(src, out):
         table_source="Table 1",
         status="needs_check",
         caveats=["each survey row was derived under its own cosmology: check whether Grandis+24 homogenised",
-                 "duplicates information in Chiu2018 and Akino2022 -> do not fit jointly",
+                 "duplicates information in Chiu2018 and Akino2022_relation -> do not fit jointly",
                  "one point per survey at the pivot mass; slope_* columns give the local logarithmic slope",
                  "WtG row has no error and no slope",
                  "IMF to be recorded"],
-        overlaps_with=["Chiu2018", "Akino2022", "Mantz2022"],
+        overlaps_with=["Chiu2018", "Akino2022_relation", "Mantz2022"],
     ), out)
 
 
@@ -655,7 +655,7 @@ def akino2022(out):
              comp("f_star", 0.68, 0.15, 0.07, 0.76, 0.12, 0.08, "stars"),
              comp("f_bcg", -1.07, 0.18, 0.08, 0.39, 0.13, 0.08, "BCG")]
     _write_yaml(comps, _meta(
-        id="Akino2022",
+        id="Akino2022_relation",
         reference="Akino, D., Eckert, D., Okabe, N., et al. 2022, PASJ, 74, 175",
         bibcode="2022PASJ...74..175A", doi="10.1093/pasj/psab115", arxiv="2111.10080",
         url="https://arxiv.org/abs/2111.10080",
@@ -664,13 +664,14 @@ def akino2022(out):
                     "re-expressed here as fractions f = norm (M/1e14)^(beta-1).",
         data_type="relation", quantities=["f_gas", "f_star", "f_bcg"], aperture=_ap(),
         mass=_mass("M_500c", "500c", "weak_lensing", "HSC WL, joint population model"),
-        cosmology=dict(H0=70.0, Om0=0.3, Ode0=0.7, note="VERIFY"),
+        cosmology=dict(H0=70.0, Om0=0.28, Ode0=0.72, note="Akino+22, Sect. 1"),
         stellar=dict(imf=None, includes_bcg=True, includes_icl=False),
-        redshift=dict(min=0.0, max=1.0, effective=0.3),
+        redshift=dict(min=0.031, max=1.033, effective=0.3),
         table_source="Appendix E",
         status="needs_check",
         caveats=["asymmetric parameter errors treated as independent (covariance not available)",
                  "redshift-evolution term, if any, ignored", "IMF to be recorded"],
+        overlaps_with=["Akino2022_clusters"],
     ), out)
 
 

@@ -86,7 +86,7 @@ Command line: `barycon list --quantity f_star`, `barycon info Kravtsov2018`,
 
 ## Contents (data release 2026.11.0)
 
-20 publications, 25 entries, ~11,000 systems, 10¹¹–10¹⁵·⁵ M☉, 0 < z < 1.3.
+20 publications, 26 entries, ~11,100 systems, 10¹¹–10¹⁵·⁵ M☉, 0 < z < 1.3.
 `(?)` in plots = `status: needs_check` (an open question is documented in the entry).
 Per-entry assumptions: [`docs/homologation.md`](docs/homologation.md).
 
@@ -97,7 +97,8 @@ Per-entry assumptions: [`docs/homologation.md`](docs/homologation.md).
 | Bulbul2024 | f_gas | r500c | X-ray SR (WL-cal.) | 0–1.3 | 10440 | [doi:10.1051/0004-6361/202348264](https://doi.org/10.1051/0004-6361/202348264) |
 | Grandis2024 | f_gas, f★ (fits at their pivot, with local slope) | r500c | compilation | 0–1.3 | 4 surveys | [doi:10.1093/mnras/stae259](https://doi.org/10.1093/mnras/stae259) |
 | Wicker2023 | f_gas | r500c | HSE | 0.06–0.55 | 120 | [doi:10.1051/0004-6361/202243922](https://doi.org/10.1051/0004-6361/202243922) |
-| Akino2022 | f_gas, f★, f_BCG (fits) | r500c | WL | 0–1 | fit | [doi:10.1093/pasj/psab115](https://doi.org/10.1093/pasj/psab115) |
+| Akino2022_relation | f_gas, f★, f_BCG (fits) | r500c | WL | 0.03–1.03 | fit | [doi:10.1093/pasj/psab115](https://doi.org/10.1093/pasj/psab115) |
+| Akino2022_clusters | f_gas | r500c | WL (individual, not bias-corr.) | 0.03–1.03 | 136 | [doi:10.1093/pasj/psab115](https://doi.org/10.1093/pasj/psab115) |
 | Mantz2022 | f_gas | shell 0.8–1.2 r2500c | HSE | 0–1.2 | 44 | [arXiv:2111.09343](https://arxiv.org/abs/2111.09343) |
 | Mulroy2019 | f_gas | r500c | WL | 0.15–0.31 | 41 | [doi:10.1093/mnras/sty3484](https://doi.org/10.1093/mnras/sty3484) |
 | Chiu2018 | f_gas, f★ | r500c | SZ SR | 0.28–1.29 | 91 | [doi:10.1093/mnras/sty1284](https://doi.org/10.1093/mnras/sty1284) |

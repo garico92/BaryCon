@@ -42,8 +42,8 @@ STELLAR_KEYS = {
     "gonzalez_2013": "Gonzalez2013", "chiu_2018": "Chiu2018", "kravtsov_2018": "Kravtsov2018",
     "grandis_2024": "Grandis2024",
 }
-GAS_FIT_KEYS = {"popesso_2024": "Popesso2024", "akino_2022": "Akino2022"}
-STELLAR_FIT_KEYS = {"akino_2022": "Akino2022"}
+GAS_FIT_KEYS = {"popesso_2024": "Popesso2024", "akino_2022": "Akino2022_relation"}
+STELLAR_FIT_KEYS = {"akino_2022": "Akino2022_relation"}
 
 
 def _ref(e):
