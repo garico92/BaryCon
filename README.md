@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/barycon_logo_dark.svg">
+    <img src="docs/logo/barycon_logo.svg" alt="BaryCon" width="420">
+  </picture>
+</p>
+
 # BaryCon — Baryon Constraints in galaxy groups and clusters
 
 *An open, community-maintained collection of gas, stellar and baryon fractions in galaxy
@@ -5,7 +12,7 @@ groups and clusters, with explicit and traceable homogenisation, plotting and fi
 
 G. Aricò & M. Douspis and contributors.
 
-![gas fractions](docs/figures/gas_fractions_500c.png)
+![gas fractions](paper/gas_fractions_500c.png)
 
 Baryon fractions of groups and clusters are the main external data used to calibrate
 baryonic feedback in hydrodynamical simulations, emulators and weak-lensing analyses.

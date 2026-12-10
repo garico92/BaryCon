@@ -1,9 +1,11 @@
-"""Reproduce the figures of the README.
+"""Reproduce the figures of the README and of the JOSS paper.
 
     python examples/make_figures.py [LEGACY_DATA_DIR] [OUTDIR]
 
-LEGACY_DATA_DIR (optional) points to the old ``baryon_fractions/data`` folder and
-enables the "legacy vs fixed" comparison figure.
+The two paper figures (gas and stellar fractions at r500c) are written once, to
+``paper/``, and the README shows those same files. The other figures go to OUTDIR
+(default ``docs/figures``). LEGACY_DATA_DIR (optional) points to the old
+``baryon_fractions/data`` folder and enables the "legacy vs fixed" comparison figure.
 """
 import sys
 from pathlib import Path
@@ -19,7 +21,8 @@ from barycon.plotting import DATASET_COLORS
 
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "docs/figures")
 OUT.mkdir(parents=True, exist_ok=True)
-LEGACY = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+LEGACY = Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] else None
+PAPER = Path(__file__).resolve().parents[1] / "paper"
 plt.rcParams.update({"font.size": 11, "axes.labelsize": 12, "xtick.top": True, "ytick.right": True})
 
 from astropy.cosmology import Planck18
@@ -38,20 +41,25 @@ PAPER_RC = {"font.size": 10, "axes.labelsize": 12, "xtick.labelsize": 10, "ytick
             "xtick.top": True, "ytick.right": True}
 
 
-def save(fig, name):
-    fig.savefig(OUT / name, dpi=300)
-    if Path("paper").is_dir():
-        fig.savefig(Path("paper") / name, dpi=300)  # figures of the JOSS paper
+def save_paper(fig, name):
+    """Figures of the JOSS paper: one copy, in paper/, also shown in the README."""
+    PAPER.mkdir(exist_ok=True)
+    fig.savefig(PAPER / name, dpi=300)
 
+
+# Entries left out of the f_gas figures: individual WL masses with errors comparable to the masses
+# swamp the plot; the fitted relation of the same paper (Akino2022_relation) is shown instead.
+NOT_PLOTTED = ["Akino2022_clusters"]
 
 # ------------------------------------------------------------------ gas, r500c
 gas = col.filter(quantity="f_gas", delta="500c", region="sphere").homogenize("Planck18")
+gas = bc.Collection([e for e in gas if e.id not in NOT_PLOTTED])
 with plt.style.context("default"), plt.rc_context(PAPER_RC):
     fig, ax = plt.subplots(figsize=(TEXTWIDTH, 5.6), layout="constrained")
     gas.plot("f_gas", ax=ax, universal=FB, legend_ncol=4)
     ax.set_xlim(10**12.5, 3e15)
     ax.set_ylim(0, 0.25)
-    save(fig, "gas_fractions_500c.png")
+    save_paper(fig, "gas_fractions_500c.png")
 
 # --------------------------------------------------------------- stars, r500c
 stars = col.filter(quantity="f_star").homogenize("Planck18", imf="chabrier")
@@ -68,7 +76,7 @@ with plt.style.context("default"), plt.rc_context(PAPER_RC):
     ax.set_yscale("log")
     ax.set_xlim(5e10, 3e15)
     ax.set_ylim(2e-3, 0.1)
-    save(fig, "stellar_fractions_500c.png")
+    save_paper(fig, "stellar_fractions_500c.png")
 
 # ------------------------------------------------------------ gas versus z
 fig, ax = plt.subplots(figsize=(10, 7.5), constrained_layout=True)
