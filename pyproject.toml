@@ -7,7 +7,7 @@ name = "barycon"
 dynamic = ["version"]
 description = "BaryCon: an open, community-maintained collection of baryon-fraction constraints in galaxy groups and clusters."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "MIT (code); CC-BY-4.0 (compiled data)" }
 authors = [
   { name = "Giovanni Aricò", email = "arico@bo.infn.it" },

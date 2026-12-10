@@ -17,5 +17,5 @@ from barycon import BaryonFractions        # or: from baryon_fractions import Ba
 fig, ax = BaryonFractions().plot_gas_fractions_M()
 ```
 
-Requirements: Python ≥ 3.9, numpy, scipy, astropy, matplotlib, pyyaml, jsonschema. Data
+Requirements: Python ≥ 3.11, numpy, scipy, astropy, matplotlib, pyyaml, jsonschema. Data
 files are installed inside the package. Uninstall with `pip uninstall barycon`.
