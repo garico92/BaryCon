@@ -122,8 +122,10 @@ def test_popesso_matches_published_formula(col):
 
 
 def test_relation_cosmology_shift(col):
-    r = col["Akino2022"]
-    r2 = r.to_cosmology({"H0": 67.66, "Om0": 0.3})  # pure-h change: exact scaling expected
+    r = col["Akino2022_relation"]
+    c = r.meta["cosmology"]
+    # pure-h change (same Om0, Ode0 as the entry): exact scaling expected
+    r2 = r.to_cosmology({"H0": 67.66, "Om0": c["Om0"], "Ode0": c.get("Ode0", 1 - c["Om0"])})
     M = np.array([1e14])
     # f_gas at the *same physical* object must scale as (h_old/h_new)^1.5
     f_old = r.evaluate(M, "f_gas")

@@ -10,8 +10,12 @@ meta:
   - asymmetric parameter errors treated as independent (covariance not available)
   - redshift-evolution term, if any, ignored
   - IMF to be recorded
-  changelog: []
-  id: Akino2022
+  changelog:
+  - '2026-12: renamed Akino2022 -> Akino2022_relation (per-cluster values are in Akino2022_clusters)'
+  - '2026-12: cosmology corrected to Om0 = 0.28, Ode0 = 0.72 (Akino+22, Sect. 1); z range 0.031-1.033 (Sect. 2.1)'
+  overlaps_with:
+  - Akino2022_clusters
+  id: Akino2022_relation
   reference: Akino, D., Eckert, D., Okabe, N., et al. 2022, PASJ, 74, 175
   bibcode: 2022PASJ...74..175A
   doi: 10.1093/pasj/psab115
@@ -39,16 +43,16 @@ meta:
     distance_exponent: 1.0
   cosmology:
     H0: 70.0
-    Om0: 0.3
-    Ode0: 0.7
-    note: VERIFY
+    Om0: 0.28
+    Ode0: 0.72
+    note: Akino+22, Sect. 1
   stellar:
     imf: null
     includes_bcg: true
     includes_icl: false
   redshift:
-    min: 0.0
-    max: 1.0
+    min: 0.031
+    max: 1.033
     effective: 0.3
   table_source: Appendix E
 components:

@@ -90,7 +90,7 @@ It has been removed in favour of an explicit `to_delta`.
 | proxy (`mass.proxy`) | entries | note |
 |---|---|---|
 | `hydrostatic` | Arnaud07, Vikhlinin06, Sun09, Ettori10, Zhang11, Landry13, Sanderson13, Mantz22, Wicker23 | biased low by (1 − b), b ≈ 0.1–0.3 |
-| `weak_lensing` | Reyes12, Mulroy19, Akino22 | Mulroy uses posterior masses |
+| `weak_lensing` | Reyes12, Mulroy19, Akino22 (_relation, _clusters) | Mulroy uses posterior masses; Akino2022_clusters uses individual, not bias-corrected masses |
 | `xray_scaling_relation` | Giodini09, Bulbul24, Kravtsov18 (Y_X), Gonzalez13 (T_X) | Giodini and Bulbul WL-calibrated; Y_X/T_X calibrated on HSE masses |
 | `sz_scaling_relation` | Chiu18 | de Haan+16 ξ–M relation |
 | `dynamical` | Khalil26 (to be confirmed) | σ_v-based? |
@@ -131,7 +131,8 @@ of ~2 offset between SPT and the low-z samples in `docs/figures/stellar_fraction
 | Chiu2018 | 68 | 0.304 | 500c | sphere | SZ SR | Chabrier | 0.28–1.29 | unverified |
 | Kravtsov2018 | 70 | 0.27 | 500c | sphere | Y_X SR | Chabrier | 0.02–0.09 | needs_check |
 | Mulroy2019 | 70 | 0.3 | 500c | sphere | WL | – | 0.15–0.31 | unverified |
-| Akino2022 | 70? | 0.3? | 500c | sphere | WL | ? | 0–1 | needs_check |
+| Akino2022_relation | 70 | 0.28 | 500c | sphere | WL | ? | 0.03–1.03 | needs_check |
+| Akino2022_clusters | 70 | 0.28 | 500c (r500 from WL) | sphere | WL (indiv.) | – | 0.03–1.03 | needs_check |
 | Mantz2022 | 70 | 0.3 | 2500c | **shell 0.8–1.2** | HSE | – | 0–1.2 | unverified |
 | Wicker2023 | 70? | 0.3? | 500c | sphere | HSE | – | 0.06–0.55 | unverified |
 | Bulbul2024 | 70? | 0.3? | 500c | sphere | WL-cal. SR | – | 0–1.3 | needs_check |

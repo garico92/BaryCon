@@ -10,36 +10,40 @@
 # - {name: f_gas_lo, datatype: float64}
 # - {name: f_gas_hi, datatype: float64}
 # meta: !!omap
-# - {id: Akino2022}
+# - {id: Akino2022_clusters}
 # - {reference: 'Akino, D., Eckert, D., et al. 2022, Publ. Astron. Soc. Japan, 74, 175'}
 # - {bibcode: 2022PASJ...74..175A}
-# - {doi: 2022PASJ...74..175A}
+# - {doi: 10.1093/pasj/psab115}
 # - {arxiv: '2111.10080'}
-# - {url: 'https://arxiv.org/abs/arXiv:2111.10080'}
-# - {description: 'HSC-XXL 136 X-ray groups/clusters, WL masses'}
+# - {url: 'https://arxiv.org/abs/2111.10080'}
+# - {description: 'HSC-XXL: per-cluster gas fractions for the 136 XXL groups/clusters, with individual HSC weak-lensing masses (not bias
+#     corrected). The fitted relations from the same paper are in Akino2022_relation.'}
 # - {kind: observation}
 # - {data_type: points}
 # - quantities: [f_gas]
 # - derived_quantities: []
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
-# - mass: {column: M_500, definition: 500c, distance_exponent: 1.0, proxy: weak_lensing, proxy_details: HSC, not bias corrected WL,
-#     unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3}
-# - stellar: {imf: null, includes_bcg: null, includes_icl: null}
-# - redshift: {effective: null, max: 1.033, min: 0.04}
-# - {selection: 'X-ray in XXL'}
+# - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: weak_lensing, proxy_details: 'HSC WL, individual masses, not
+#       bias corrected', unit: Msun}
+# - cosmology: {H0: 70.0, Ode0: 0.72, Om0: 0.28, note: 'Akino+22, Sect. 1'}
+# - redshift: {effective: null, max: 1.033, min: 0.031}
+# - {selection: X-ray in XXL}
 # - {extracted: false}
 # - {table_source: Mgas and Mwl from Eckert (private communication)}
-# - caveats: [wl are bias corrected in Akino et al 22 before fit. no correction here]
-# - {status: unverified}
+# - caveats: [individual WL masses are not bias corrected (Akino+22 correct them before fitting); no correction applied here, 'very noisy
+#       masses: sigma_M > M for 101/136 systems; f_gas errors look linearly propagated, which is unreliable at sigma_M/M ~ 1 (f_gas_lo
+#       > f_gas in 110 rows)', 'M_gas is measured within the weak-lensing R500 (Akino+22, Sect. 2.3, Eq. 3) and divided by M_WL, so f_gas
+#       and M have correlated scatter through both the mass and the aperture: do not fit these points naively, use Akino2022_relation',
+#     'no aperture correction to the true-mass r500 applied here (Akino+22 apply one, Sect. 3.3 and App. C)', 'data provided by D. Eckert
+#       (priv. comm.): permission for public release to be confirmed']
+# - {status: needs_check}
 # - {verified_by: null}
-# - contributors: [Douspis, Eckert]
+# - contributors: [M. Douspis, D. Eckert]
 # - {added: '2026-12-01'}
 # - changelog: []
-# - overlaps_with: []
+# - overlaps_with: [Akino2022_relation]
 # schema: astropy-2.0
 name z M_500c M_500c_lo M_500c_hi f_gas f_gas_lo f_gas_hi
-
 XLSSC-002 0.771000 0.1300 0.2500 0.2500 0.41507 0.83773 0.94420
 XLSSC-003 0.836000 0.2900 0.6200 0.6200 0.42182 0.94584 1.02862
 XLSSC-006 0.429000 5.5900 2.0900 2.0900 0.07918 0.03177 0.03208
