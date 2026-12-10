@@ -18,6 +18,7 @@ A maintainer will create the entry and ask you to review it.
    * a fitted relation f = A (M/M_piv)^B → `templates/relation_template.yaml`
 3. Name the file `<FirstAuthor><Year>[_suffix].ecsv`, where the id equals the file name
    (e.g. `Eckert2019.ecsv`; use a suffix for a second aperture: `Eckert2019_200c`).
+   `barycon validate` checks this, and that no other entry already uses the id.
 4. Fill in the metadata (see the checklist below) and the table.
 5. `barycon validate src/barycon/data/observations/YourEntry.ecsv` and `pytest`.
 6. Add the BibTeX to `src/barycon/data/references.bib` (key = id without suffix).
