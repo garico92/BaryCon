@@ -9,7 +9,8 @@ working, while the numbers come from the metadata core:
 >>> popt, pcov = bf.fit(["wicker_2022", "arnaud_2007"], fit_type="gas_frac_M_double")
 >>> fig, ax = bf.plot_gas_fractions_M(sources=["wicker_2022"], fit_sources=["akino_2022"])
 
-Differences with the original package (all intentional, see ``AUDIT.md``):
+Differences with the original package (all intentional, see ``AUDIT.md`` on the ``legacy``
+branch, https://github.com/garico92/BaryCon/blob/legacy/AUDIT.md):
 
 * datasets are homogenised with the general cosmology rescaling (h *and* Omega_m),
   with the corrected Hubble exponents (f_star ∝ h^-1) and published h values;

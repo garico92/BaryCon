@@ -129,6 +129,6 @@ We thank the authors of the original measurements for making their data public, 
 encourage future authors to add their values to the collection. We thank Adélie Gorce and
 Laura Salvati for testing the package and for their support, and E. Garaldi for `CoReCon`,
 which inspired its design. MD acknowledges the support of the French Agence Nationale de la
-Recherche (ANR), under grant ANR-22-CE31-0010 (project BATMAN). <!-- TODO: GA funding -->
+Recherche (ANR), under grant ANR-22-CE31-0010 (project BATMAN).
 
 # References

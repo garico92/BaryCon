@@ -54,7 +54,7 @@ docstrings and README, and write clear commit messages. Development setup:
 ```bash
 pip install -e ".[dev]"
 pytest                       # tests
-python -m build              # sdist + wheel (twine upload dist/* for PyPI)
+python -m build              # sdist + wheel (releases go to PyPI via .github/workflows/release.yml)
 ```
 
 Any conversion must (i) return a new object, (ii) append to

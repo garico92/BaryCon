@@ -21,11 +21,17 @@ shells), total-mass estimators (hydrostatic, lensing, scaling relations, dynamic
 stellar IMFs. BaryCon stores each measurement **as published**, together with every
 assumption needed to interpret it, and lets you homogenise, plot and fit them **explicitly**.
 
+> **Legacy compilation.** The original `baryon_fractions` compilation (tables, notebook and
+> plotting scripts) is kept on the [`legacy`](https://github.com/garico92/BaryCon/tree/legacy) branch (tag `legacy-v0.1.0`) for reference
+> only. It is deprecated and no longer maintained: its known errors are corrected in BaryCon
+> (see the [audit](https://github.com/garico92/BaryCon/blob/legacy/AUDIT.md)).
+
 ## Install
 
 ```bash
-pip install git+https://github.com/garico92/barycon   # until the PyPI release
-pip install -e ".[dev]"                                               # from a clone
+pip install barycon                                     # from PyPI
+pip install git+https://github.com/garico92/BaryCon     # latest main
+pip install -e ".[dev]"                                 # from a clone
 ```
 
 ## Quick start: dictionary interface (`BaryonFractions`)
@@ -91,7 +97,7 @@ mycol = bc.load().filter(
 Command line: `barycon list --quantity f_star`, `barycon info Kravtsov2018`,
 `barycon validate my_entry.ecsv`.
 
-## Contents (data release 2026.11.0)
+## Contents (data release 2026.12.0)
 
 20 publications, 26 entries, ~11,100 systems, 10¹¹–10¹⁵·⁵ M☉, 0 < z < 1.3.
 `(?)` in plots = `status: needs_check` (an open question is documented in the entry).

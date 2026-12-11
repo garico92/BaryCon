@@ -1,7 +1,8 @@
 # Installation
 
 ```bash
-pip install git+https://github.com/garico92/barycon   # until the PyPI release
+pip install barycon                                   # from PyPI
+pip install git+https://github.com/garico92/BaryCon   # latest main
 # or, from a clone
 pip install -e .            # editable
 pip install -e ".[dev]"     # + pytest, black, flake8, build, twine
