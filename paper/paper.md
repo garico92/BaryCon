@@ -24,6 +24,7 @@ affiliations:
  - name: Observatoire de Paris, PSL Research University, Sorbonne Université, CNRS, LUX, 75014 Paris, France
    index: 3
 date: 6 November 2026
+software_repository_url: https://github.com/garico92/BaryCon
 bibliography: paper.bib
 ---
 
@@ -37,7 +38,7 @@ from active galactic nuclei, which pushes gas to the outskirts of haloes and bey
 supernovae might play an important role. New sensitive, multi-wavelength surveys now measure these fractions for large statistical samples and
 constrain how they scale with mass and redshift.
 
-`BaryCon` (*Baryon Constraints*) is a Python package and a curated, versioned collection of
+[`BaryCon`](https://github.com/garico92/BaryCon) (*Baryon Constraints*) is a Python package and a curated, versioned collection of
 published gas, stellar, central-galaxy and total baryon fractions, together with the fits
 published for some samples. Each measurement is stored as published, with a
 machine-readable record of the assumptions needed to interpret it. The package can select,
@@ -67,7 +68,7 @@ We are aware of public resources which serve related but different purposes. The
 
 `BaryCon` is built around the principle that each measurement should be coupled with the assumptions needed to interpret it. The package has three layers. First, each dataset is stored, exactly as published, in its own human-readable file, together with a structured description of how it was obtained. Second, three classes load these files and offer explicit transformations of cosmology, aperture, IMF and mass calibration. Third, two interfaces let users select, plot and fit the data. The package is written in pure Python and built on `numpy`, `scipy`, `astropy` [@Astropy2022], `colossus` [@Diemer2018] and `matplotlib`.
 
-**Data storage and contributions.** Tabulated measurements are stored as ECSV files (columns with physical units and a YAML header in a single file), and published fits as YAML files with best-fit parameters, uncertainties and validity range. A JSON schema, checked in continuous integration, requires every entry to record the fiducial cosmology, overdensity and aperture, mass estimator, IMF, whether the intracluster light is included, redshift range, selection, table provenance, overlaps with other entries, caveats and a curation status. Masses are stored in $\mathrm{M}_\odot$ for the published cosmology, and uncertainties as positive 68% deltas. To add a measurement, a contributor fills in a template, checks it with `barycon validate` and opens a pull request, which the maintainers compare with the original paper.
+**Data storage and contributions.** Tabulated measurements are stored as ECSV files (columns with physical units and a YAML header in a single file), and published fits as YAML files with best-fit parameters, uncertainties and validity range. A JSON schema, checked in continuous integration, requires every entry to record the fiducial cosmology, overdensity and aperture, mass estimator, IMF, whether the intracluster light is included, redshift range, selection, table provenance, overlaps with other entries, caveats and a curation status. Masses are stored in $\mathrm{M}_\odot$ for the published cosmology, and uncertainties as positive 68% deltas. To add a measurement, a contributor fills in a template, checks it with `barycon validate` and opens a pull request on the public repository (<https://github.com/garico92/BaryCon>), which the maintainers compare with the original paper.
 
 **Classes and transformations.** A `Dataset` holds a table of systems, a `Relation` a published fit, evaluated with Monte Carlo uncertainty bands, and a `Collection` any set of entries. `Dataset` and `Relation` share four transformations: `to_cosmology`, `to_delta`, `to_imf` and `apply_hse_bias`. Each returns a new object and appends a human-readable line to its history.
 
