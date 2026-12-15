@@ -95,7 +95,7 @@ $$f(M,z)=\frac{\epsilon}{2}\left(x^{\alpha}+x^{\beta}\right)\left[\frac{E(z)}{E(
 with $x=M/M_{\rm p}$ and $z_{\rm ref}=0.3$. In the single power law the pivot mass $M_{\rm p}$ is fixed, because it is fully degenerate with the amplitude $A$. The fit uses weighted least squares or, optionally, a likelihood with a free fractional intrinsic
 scatter and the propagated mass errors. Combined samples almost always need the scatter
 term, otherwise the reduced $\chi^2$ is far above 1. The fit refuses to combine different
-apertures and warns when mass estimators or cosmologies are mixed.
+apertures and warns when mass estimators or cosmologies are mixed. The fit accounts for homogenization but does not include other effects, such as selection functions or redshift uncertainties, that may have been considered in the original publications. 
 
 # Available data
 
