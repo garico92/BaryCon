@@ -11,12 +11,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
+# - {status: verified}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['f_gas is NOT measured: it is a mean fit to Vikhlinin+06, Arnaud+07 and Sun+09 (already in this collection) -> excluded
-#       by default from f_gas analyses', 'Salpeter IMF: multiply by ~0.63 for Chabrier (use .to_imf())']
-# - changelog: ['metadata (cosmology, IMF, f_gas origin) checked against the paper 2026-10-31']
+#       by default from f_gas analyses', 'Salpeter IMF: multiply by ~0.63 for Chabrier (use .to_imf())', 'M500 from the WL-calibrated
+#       L_X-M200 relation (Leauthaud+10), converted to M500 with an NFW profile of c = 5 (Sect. 2.2); ICL excluded (Sect. 4.4.3)']
+# - changelog: ['metadata (cosmology, IMF, f_gas origin) checked against the paper 2026-10-31', '2026-12-17: checked against arXiv:0904.0448
+#       Sect. 1, 2.2, 2.3, 4.4.3, Table 2 -> verified']
 # - {id: Giodini2009}
 # - {reference: 'Giodini, S., Pierini, D., Finoguenov, A., et al. 2009, ApJ, 703, 982'}
 # - {bibcode: 2009ApJ...703..982G}
@@ -34,7 +36,7 @@
 # - cosmology: {H0: 72.0, Ode0: 0.742, Om0: 0.258}
 # - stellar: {imf: salpeter, includes_bcg: true, includes_icl: false}
 # - redshift: {effective: 0.3, max: 1.0, min: 0.0}
-# - {table_source: Table 3 (bin centres) and text}
+# - {table_source: 'Table 2 (bin centres; M500 in h72^-1 Msun, i.e. physical for H0 = 72)'}
 # - overlaps_with: [Vikhlinin2006, Arnaud2007, Sun2009]
 # schema: astropy-2.0
 M_500c f_star f_star_lo f_star_hi f_gas f_gas_lo f_gas_hi

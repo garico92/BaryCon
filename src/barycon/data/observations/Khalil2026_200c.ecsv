@@ -15,12 +15,13 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: needs_check}
+# - {status: verified}
 # - contributors: [M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['preprint: check against the published version', f_gas errors propagated assuming independent M and M_gas errors, 3 groups
-#       without a gas-mass measurement at r200c dropped]
-# - changelog: []
+# - caveats: [f_gas errors propagated assuming independent M and M_gas errors, 3 groups without a gas-mass measurement at r200c dropped,
+#     'preprint (arXiv v2, 2026-09-09, not yet published): re-check against the journal version']
+# - changelog: ['2026-12-17: cosmology, mass proxy and table checked against arXiv:2608.17735v2; needs_check -> unverified', '2026-12-17:
+#       checked against arXiv:2608.17735v2 Sect. 1, 2.3, Tables F.1-F.2 -> verified']
 # - {id: Khalil2026_200c}
 # - {reference: 'Khalil, H., Finoguenov, A., Eckert, D., et al. 2026, arXiv:2608.17735'}
 # - {bibcode: null}
@@ -32,12 +33,12 @@
 # - {data_type: points}
 # - quantities: [f_gas]
 # - aperture: {delta: 200c, r_inner: null, r_outer: 1.0, region: sphere}
-# - mass: {column: M_200c, definition: 200c, distance_exponent: 1.0, proxy: dynamical, proxy_details: 'VERIFY: catalogue lists sigma_v
-#       and N_gal; mass method not stated in the abstract', unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: VERIFY (h=0.7 assumed in the Douspis loader)}
+# - mass: {column: M_200c, definition: 200c, distance_exponent: 1.0, proxy: dynamical, proxy_details: 'dynamical masses of the 2MRS group
+#       catalogue (Tempel+14: velocity dispersion and projected pair separations), extrapolated with NFW (Sect. 2.3, 3.3, 4.3.2)', unit: Msun}
+# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: 'flat LCDM, H0=70, Om0=0.3 (arXiv:2608.17735v2, Sect. 1)'}
 # - redshift: {effective: null, max: 0.0248, min: 0.01377}
 # - {selection: optically selected (2MRS) groups detected by eROSITA; complete sample}
-# - {table_source: 'catalogue table (transcribed by M. Douspis, Oct 2026)'}
+# - {table_source: 'Table F.2 (arXiv:2608.17735v2): M500c, M200c [1e13 Msun], Mgas [1e12 Msun]'}
 # schema: astropy-2.0
 name z M_200c M_200c_lo M_200c_hi M_gas_200c sigma_v N_gal f_gas f_gas_lo f_gas_hi
 2938 0.0241 0.752 0.188 0.188 0.0699 430 14 0.092952 0.024362 0.024362

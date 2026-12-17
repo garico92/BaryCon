@@ -62,14 +62,15 @@ class BaryonFractions:
     (16th/84th percentiles), ``delta``, ``region`` and ``reference``.
     """
 
-    def __init__(self, path=None, cosmology=None, hubble=None, f_universal=None, imf="chabrier"):
+    def __init__(self, path=None, cosmology=None, hubble=None, f_universal=None, imf="chabrier",
+                 apply_default_cuts=True):
         if cosmology is None:
             cosmology = Planck18 if hubble is None else FlatLambdaCDM(
                 H0=100 * float(hubble), Om0=Planck18.Om0, Ob0=Planck18.Ob0, Tcmb0=Planck18.Tcmb0)
         self.cosmology = cosmology
         self.hubble = float(cosmology.h)
         self.f_universal = float(cosmology.Ob0 / cosmology.Om0) if f_universal is None else float(f_universal)
-        col = load(path).to_cosmology(cosmology)
+        col = load(path, apply_default_cuts=apply_default_cuts).to_cosmology(cosmology)
         if imf:
             col = col.to_imf(imf)
         self.collection = col
@@ -137,7 +138,9 @@ class BaryonFractions:
     def _dicts(self, quantity):
         if quantity not in QUANTITIES:
             raise ValueError(f"quantity must be one of {QUANTITIES}")
-        return (self.gas_data, self.gas_fits) if quantity == "f_gas" else (self.stellar_data, self.stellar_fits)
+        if quantity == "f_gas":
+            return self.gas_data, self.gas_fits
+        return self.stellar_data, self.stellar_fits
 
     # -------------------------------------------------------------- fitting
     def fit(self, ids, model="power_law", quantity="f_gas", **kw):

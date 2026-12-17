@@ -93,6 +93,7 @@ class FitResult:
 
     @property
     def popt(self):
+        """Best-fit parameters as an array, in the order of :attr:`params`."""
         return np.array(list(self.params.values()))
 
     def evaluate(self, M, z=None):
@@ -141,11 +142,12 @@ def _num_hessian(fun, x, rel=1e-4):
     for i in range(n):
         for j in range(i, n):
             if i == j:
-                e = np.zeros(n); e[i] = h[i]
+                e = np.zeros(n)
+                e[i] = h[i]
                 H[i, i] = (fun(x + e) - 2 * f0 + fun(x - e)) / h[i] ** 2
             else:
-                ei = np.zeros(n); ei[i] = h[i]
-                ej = np.zeros(n); ej[j] = h[j]
+                ei, ej = np.zeros(n), np.zeros(n)
+                ei[i], ej[j] = h[i], h[j]
                 H[i, j] = H[j, i] = (fun(x + ei + ej) - fun(x + ei - ej) - fun(x - ei + ej)
                                      + fun(x - ei - ej)) / (4 * h[i] * h[j])
     return H
@@ -167,6 +169,41 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
 
     Homogenise first (``col.homogenize(...)``); the fit uses masses in Msun/h of
     the current cosmology when ``h_units`` (default).
+
+    Parameters
+    ----------
+    data : Dataset, Collection or iterable of entries
+        Relations are ignored (only tabulated points can be fitted).
+    model : str
+        ``"power_law"``, ``"saturating"`` or ``"double_power_law_z"``.
+    quantity : str
+        Column to fit, e.g. ``"f_gas"``.
+    p0 : sequence, optional
+        Starting values, in the order of ``MODELS[model]["names"]``.
+    pivot : float, optional
+        Pivot mass of ``power_law`` (default: median mass rounded to 0.1 dex).
+    h_units : bool
+        Fit masses in Msun/h of the current cosmology (default) or in Msun.
+    scatter : bool
+        Add a free fractional intrinsic scatter (maximum likelihood instead of least squares).
+    mass_errors : bool
+        Propagate mass errors into the variance (effective variance).
+    fb : float, optional
+        Universal baryon fraction of the ``saturating`` model (default Ob0/Om0 of the cosmology, else 0.157).
+    zmin, zmax : float, optional
+        Keep only points within this redshift range.
+
+    Rows flagged as upper or lower limits (``<quantity>_limit`` column) are excluded and
+    counted in ``FitResult.notes``.
+
+    Returns
+    -------
+    FitResult
+
+    Raises
+    ------
+    ValueError
+        Unknown model, no points, mixed apertures, or shell apertures.
     """
     from .dataset import Dataset
     if model not in MODELS:
@@ -178,7 +215,8 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
         raise ValueError(f"No tabulated {quantity} in the selection (relations cannot be fitted)")
     deltas = {(e.aperture["delta"], e.aperture["region"]) for e in entries}
     if len(deltas) > 1:
-        raise ValueError(f"Selection mixes apertures {sorted(deltas)}: convert with to_delta() or filter first")
+        raise ValueError(f"Selection mixes apertures {sorted(deltas)}: "
+                         "convert with to_delta() or filter first")
     delta, region = deltas.pop()
     if region != "sphere":
         raise ValueError("Cannot fit shell measurements together with f(<r) models")
@@ -194,19 +232,27 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
     fb = float(fb) if fb is not None else float(cosmo.Ob0 / cosmo.Om0) if cosmo.Ob0 else 0.157
 
     M, f, s, z, sM = [], [], [], [], []
+    n_limits = 0
     for e in entries:
         d = e.get(quantity, h_units=h_units)
         sf = np.where(np.isfinite(d["f_lo"]) & np.isfinite(d["f_hi"]), 0.5 * (d["f_lo"] + d["f_hi"]), np.nan)
+        if "limit" in d:  # upper/lower limits are not measurements: excluded (no censored likelihood)
+            is_lim = d["limit"] != ""
+            n_limits += int(is_lim.sum())
+            sf = np.where(is_lim, np.nan, sf)
         sm = np.where(np.isfinite(d["M_lo"]) & np.isfinite(d["M_hi"]), 0.5 * (d["M_lo"] + d["M_hi"]), 0.0)
-        M.append(d["M"]); f.append(d["f"]); s.append(sf); z.append(d["z"]); sM.append(sm)
+        for lst, val in zip((M, f, s, z, sM), (d["M"], d["f"], sf, d["z"], sm)):
+            lst.append(val)
     M, f, s, z, sM = map(np.concatenate, (M, f, s, z, sM))
     ok = np.isfinite(M) & np.isfinite(f) & np.isfinite(s) & (s > 0)
     if zmin is not None:
         ok &= z >= zmin
     if zmax is not None:
         ok &= z <= zmax
-    if (~ok).sum():
-        notes.append(f"{int((~ok).sum())} points without usable errors/redshift dropped")
+    if n_limits:
+        notes.append(f"{n_limits} upper/lower limits excluded (the fit does not model censored data)")
+    if (~ok).sum() - n_limits:
+        notes.append(f"{int((~ok).sum()) - n_limits} points without usable errors/redshift dropped")
     M, f, s, z, sM = M[ok], f[ok], s[ok], z[ok], sM[ok]
     pivot = float(pivot) if pivot is not None else float(10 ** np.round(np.median(np.log10(M)), 1))
 
@@ -269,7 +315,8 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
 
     chi2 = float(np.sum((f - model_f(popt)) ** 2 / variance(popt, sint or 0.0)))
     err = np.sqrt(np.clip(np.diag(pcov), 0, np.inf))
-    out = FitResult(model=model, params=dict(zip(names, map(float, popt))), errors=dict(zip(names, map(float, err))),
+    out = FitResult(model=model, params=dict(zip(names, map(float, popt))),
+                    errors=dict(zip(names, map(float, err))),
                     cov=pcov, chi2=chi2, dof=len(f) - len(names) - (1 if scatter else 0), n=len(f),
                     ids=[e.id for e in entries], quantity=quantity, h_units=h_units, pivot=pivot, fb=fb,
                     cosmology=get_cosmology(cosmo), delta=delta, scatter=sint, notes=notes)

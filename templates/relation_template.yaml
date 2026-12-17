@@ -42,8 +42,7 @@ meta:
   extracted: false
   table_source: Table 2 (journal version)
   caveats: []
-  status: unverified
-  verified_by: null
+  status: needs_check
   contributors:
   - Your Name
   added: '2026-11-01'

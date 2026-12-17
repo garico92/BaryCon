@@ -1,0 +1,15 @@
+/* wider content for the big tables */
+.content { width: 52em; }
+@media (min-width: 97em) { .content { width: 60em; } }
+table.docutils td, table.docutils th { font-size: 0.86em; vertical-align: top; }
+table.schema-table td:first-child, table.catalogue-table td:first-child { white-space: nowrap; }
+table.meta-table td:first-child { white-space: nowrap; }
+.sd-badge { font-size: 0.78em; }
+.step-title { font-weight: 600; }
+table.catalogue-table { width: 100%; }
+
+/* executed examples: output under the code */
+div.highlight-none.run-output pre, .run-output pre { background: var(--color-background-secondary);
+  border-left: 3px solid var(--color-brand-primary); font-size: 0.82em; }
+img.run-figure { display: block; margin: 0.4em auto 1.2em auto; }
+.run-output pre { white-space: pre-wrap; word-break: break-word; }

@@ -7,12 +7,15 @@ meta:
   - M. Douspis
   added: '2026-11-06'
   caveats:
-  - "published fit has no pivot (M in Msun); propagating the errors as (A\xB1dA)(M)^(B\xB1\
-    dB) at M=1 Msun would inflate the band by ~2x at 1e15. Here the fractional normalisation error is ASSUMED\
-    \ to apply at the 1e14 pivot -> ask authors for the covariance"
-  - mass range approximate; redshift range to verify
+  - "published fit has no pivot (M in Msun); propagating the errors as (A\xB1dA)(M)^(B\xB1dB) at M=1 Msun\
+    \ would inflate the band by ~2x at 1e15. Here the fractional normalisation error is ASSUMED to apply\
+    \ at the 1e14 pivot -> ask authors for the covariance"
+  - mass range M500 ~ 5e12 (Sect. 4.2) to the CHEX-MATE upper edge 9e14 (Sect. 2.2-2.3); z < 0.2 (abstract,
+    Sect. 2.3), arXiv:2411.16555v2
   changelog:
   - cosmology and relations checked against arXiv:2411.16555v2 2026-10-31
+  - '2026-12-17: mass and redshift ranges from arXiv:2411.16555v2 (M500 ~ 5e12 (Sect. 4.2) to the CHEX-MATE
+    upper edge 9e14 (Sect. 2.2-2.3)); A-B covariance requested from the authors'
   id: Popesso2024
   reference: Popesso, P., Biviano, A., Marini, I., et al., A&A, doi:10.1051/0004-6361/202453256 (arXiv:2411.16555,
     2024)
@@ -58,6 +61,6 @@ components:
   slope_err_hi: 0.02
   pivot_mass: 100000000000000.0
   mass_range:
-  - 1000000000000.0
-  - 1000000000000000.0
+  - 5000000000000.0
+  - 900000000000000.0
   corr: 0.0

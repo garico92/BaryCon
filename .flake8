@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 110
+extend-exclude = docs/_build,build,dist
+# SVG templates: long lines are inside the strings
+per-file-ignores =
+    tools/make_logo.py: E501

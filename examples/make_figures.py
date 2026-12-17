@@ -11,17 +11,17 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
-import barycon as bc
+import barycon as bc  # noqa: E402
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/figures")
 OUT.mkdir(parents=True, exist_ok=True)
 PAPER = Path(__file__).resolve().parents[1] / "paper"
 plt.rcParams.update({"font.size": 11, "axes.labelsize": 12, "xtick.top": True, "ytick.right": True})
 
-from astropy.cosmology import Planck18
+from astropy.cosmology import Planck18  # noqa: E402
 FB = Planck18.Ob0 / (Planck18.Om0 - Planck18.Onu0)  # baryons / cold matter
 
 col = bc.load()

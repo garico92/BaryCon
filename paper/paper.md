@@ -74,10 +74,13 @@ We are aware of public resources which serve related but different purposes. The
 
 Cosmology rescaling is derived at fixed observables. Inside a fixed angle, the total mass
 scales as $d_A$, the gas mass as $d_A^{5/2}$ and the stellar mass as $d_L^2$. The
-overdensity radius is then re-solved for the new $\rho_c(z)$. For a change of $h$ alone this
-reduces exactly to $M\propto h^{-1}$, $f_{\rm gas}\propto h^{-3/2}$ and
-$f_\star\propto h^{-1}$, and it remains accurate when $\Omega_{\rm m}$ changes at high
-redshift.
+overdensity radius is then re-solved for the new reference density (critical, mean or
+virial), with the local slope of a Navarro–Frenk–White profile. The distance exponents of the
+total and gas masses are part of each entry's metadata, because they depend on the method
+(e.g. hydrostatic masses from SZ pressure scale as $d_A^{1/2}$). For masses linear in distance
+and a change of $h$ alone this reduces exactly to $M\propto h^{-1}$,
+$f_{\rm gas}\propto h^{-3/2}$ and $f_\star\propto h^{-1}$, and it remains accurate when
+$\Omega_{\rm m}$ changes at high redshift.
 
 Total masses are converted between overdensities assuming a Navarro–Frenk–White profile [@Navarro1997] with a
 redshift-dependent concentration–mass relation [@Duffy2008, or any relation available in `colossus`]. Fractions are moved between apertures only

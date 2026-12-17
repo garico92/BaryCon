@@ -12,11 +12,12 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
+# - {status: verified}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: [arXiv in 2008; the id uses the 2009 journal year]
-# - changelog: []
+# - caveats: [arXiv in 2008; the id uses the 2009 journal year, tier-2 values (asterisks in Table 3) are extrapolated beyond the data]
+# - changelog: ['2026-12-17: checked against arXiv:0805.2320 Sect. 1, Tables 1 and 3 -> verified', '2026-12-17: A2550 f_gas,500 checked
+#       by eye against Table 3 (G. Arico)']
 # - {id: Sun2009}
 # - {reference: 'Sun, M., Voit, G. M., Donahue, M., et al. 2009, ApJ, 693, 1142'}
 # - {bibcode: 2009ApJ...693.1142S}
@@ -30,7 +31,7 @@
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: hydrostatic, proxy_details: Chandra HSE, unit: Msun}
 # - cosmology: {H0: 73.0, Ode0: 0.76, Om0: 0.24}
 # - redshift: {effective: null, max: 0.122, min: 0.0124}
-# - {table_source: Table 3; names and redshifts restored by Douspis (Oct 2026)}
+# - {table_source: 'Table 3 (M500, f_gas,500), Table 1 (z)'}
 # schema: astropy-2.0
 name z M_500c M_500c_hi M_500c_lo f_gas f_gas_hi f_gas_lo
 NGC1550 0.0124 0.318 0.032 0.037 0.097 0.012 0.009
