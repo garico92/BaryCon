@@ -268,9 +268,10 @@ def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend
     if legend:
         fam = [Line2D([], [], ls="", marker=PROXY_MARKERS[k][0], color="#52514e", mec="white", ms=6,
                       label=PROXY_MARKERS[k][1]) for k in PROXY_MARKERS if k in families]
-        leg1 = ax.legend(handles=fam, loc=proxy_legend_loc, frameon=False, handletextpad=0.2,
-                         borderaxespad=0.2, labelspacing=0.25)
-        ax.add_artist(leg1)
+        if fam:
+            leg1 = ax.legend(handles=fam, loc=proxy_legend_loc, frameon=False, handletextpad=0.2,
+                             borderaxespad=0.2, labelspacing=0.25)
+            ax.add_artist(leg1)
         from matplotlib.legend_handler import HandlerTuple
         keys = sorted(handles)
         hs = [handles[k] for k in keys]
@@ -278,7 +279,9 @@ def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend
         common = dict(handles=hs, labels=labels, frameon=False, ncol=legend_ncol, columnspacing=1.0,
                       handlelength=1.2, handletextpad=0.4, labelspacing=0.3,
                       handler_map={tuple: HandlerTuple(ndivide=1, pad=0)})
-        if legend_loc == "below":
+        if not hs:  # nothing drawn (e.g. only hidden entries)
+            pass
+        elif legend_loc == "below":
             ax.figure.legend(loc="outside lower center", **common)
         else:
             ax.legend(loc=legend_loc, **common)

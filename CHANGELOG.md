@@ -31,6 +31,8 @@
 ### Interfaces and repository
 - CI: new `lint` job (`flake8`, settings in `.flake8`) beside schema validation and tests on every
   pull request.
+- `tools/make_logo.py` removed from the repository (the logo files stay in `docs/logo/`).
+- Fixed: plotting a selection whose entries are all hidden raised in matplotlib >= 3.10 (empty legend).
 - `BaryonFractions` is keyed by entry id and covers every entry (module `barycon.quicklook`, was
   `barycon.compat`): data dictionaries hold `M` and the aperture `delta`; plots select one aperture
   (`delta="500c"` by default); `fit(ids, model=...)` returns a `FitResult`; IMF default `chabrier`.

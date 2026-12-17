@@ -133,7 +133,7 @@ HSE = hydrostatic equilibrium (not corrected for a mass bias unless you call
 | Path | Content |
 |---|---|
 | `src/barycon/` | the package; curated entries with metadata in `src/barycon/data/observations/` |
-| `tools/`, `templates/` | BibTeX and logo tools; templates for new entries |
+| `tools/`, `templates/` | BibTeX tool (`fetch_bibtex.py`, from ADS); templates for new entries |
 | `docs/`, `examples/`, `paper/` | homologation notes and figures, example scripts, JOSS paper |
 
 ## Contribute your measurement
