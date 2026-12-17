@@ -19,7 +19,7 @@
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
-# - changelog: ['LEGACY BUG FIXED: both legacy codes used h=0.72 while the paper and the data file state h=0.71 (1.4% in M, 2.1% in f_gas)']
+# - changelog: ['h = 0.71 as stated in the paper (h = 0.72 would shift M by 1.4% and f_gas by 2.1%)']
 # - {id: Vikhlinin2006}
 # - {reference: 'Vikhlinin, A., Kravtsov, A., Forman, W., et al. 2006, ApJ, 640, 691'}
 # - {bibcode: 2006ApJ...640..691V}

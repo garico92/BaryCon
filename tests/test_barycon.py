@@ -118,7 +118,7 @@ def test_popesso_matches_published_formula(col):
     M = np.array([1e13, 3e14])
     assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.39)
     lo, mid, hi = r.evaluate(np.array([1e15]), "f_gas", n_samples=4000)
-    assert (hi - lo)[0] / mid[0] < 0.3  # legacy band was ~ x2
+    assert (hi - lo)[0] / mid[0] < 0.3  # error band anchored at the 1e14 pivot, not at M = 1 Msun
 
 
 def test_relation_cosmology_shift(col):
@@ -133,7 +133,7 @@ def test_relation_cosmology_shift(col):
     assert np.allclose(f_new / f_old, (0.7 / 0.6766) ** 1.5, rtol=2e-3)
 
 
-# ---------------------------------------------- regression tests (legacy bugs)
+# ------------------------------------------------- regression tests (table reading)
 def test_kravtsov_uses_true_m500(col):
     t = col["Kravtsov2018"].table
     a2142 = t[t["name"] == "A2142"][0]
@@ -170,14 +170,16 @@ def test_power_law_recovers_truth():
     assert 0.6 < r.chi2 / r.dof < 1.5
 
 
-def test_fit_aliases_and_old_signature(col):
+def test_fit_models(col):
     sel = col.filter(ids=["Wicker2023", "Arnaud2007"]).homogenize("Planck18")
-    r = sel.fit("gas_frac_M_simple", p0=[1e14, 0.3, 0.1])
-    assert r.model == "power_law" and r.pivot == 1e14
-    r = sel.fit("gas_frac_M_double")
+    r = sel.fit("power_law", pivot=1e14)
+    assert r.model == "power_law" and r.pivot == 1e14 and len(r.params) == 2
+    r = sel.fit("saturating")
     assert r.model == "saturating" and r.errors["M_t"] > 0.01 * r.params["M_t"]
-    r = sel.fit("gas_frac_M_z")
+    r = sel.fit("double_power_law_z")
     assert len(r.params) == 5
+    with pytest.raises(ValueError):
+        sel.fit("no_such_model")
 
 
 def test_fit_with_scatter_has_sane_chi2(col):
@@ -193,21 +195,26 @@ def test_fit_refuses_mixed_apertures(col):
         col.filter(ids=["Mantz2022"]).fit()
 
 
-# ------------------------------------------------------- compatibility API
-def test_baryonfractions_compat():
+# ------------------------------------------------------- dictionary interface
+def test_baryonfractions_keyed_by_id(col):
     bf = bc.BaryonFractions()
-    for k in ("arnaud_2007", "wicker_2022", "sun_2008", "vikhlinin_2006", "ettori_2011", "khalil_2026"):
+    assert set(bf.gas_data) | set(bf.gas_fits) == {e.id for e in col if "f_gas" in e.quantities}
+    assert set(bf.stellar_data) | set(bf.stellar_fits) == {e.id for e in col if "f_star" in e.quantities}
+    for k in ("Arnaud2007", "Wicker2023", "Sun2009", "Vikhlinin2006", "Ettori2010", "Khalil2026"):
         d = bf.gas_data[k]
-        assert {"M500", "f_gas", "f_gas_err", "reference"} <= set(d)
-        assert np.all(d["M500"] > 1e12) and np.all(d["f_gas"] < 0.3)
-    assert "M200" in bf.stellar_data["reyes_2012"]
-    assert {"M500_ih", "f_gas_m", "f_gas_p"} <= set(bf.gas_fits["popesso_2024"])
-    popt, pcov = bf.fit(["wicker_2022", "arnaud_2007"], fit_type="gas_frac_M_double")
-    assert popt.shape == (2,) and pcov.shape == (2, 2)
-    # Vikhlinin: corrected h (0.71) and Planck18 rescaling, f_gas ∝ h^-3/2
-    v = bc.load()["Vikhlinin2006"]
-    expect = np.asarray(v.table["f_gas"])[0] * (0.71 / bf.hubble) ** 1.5
-    assert np.isclose(bf.gas_data["vikhlinin_2006"]["f_gas"][0], expect, rtol=5e-3)
+        assert {"M", "f_gas", "f_gas_err", "delta", "reference"} <= set(d) and d["delta"] == "500c"
+        assert np.all(d["M"] > 1e12) and np.all(d["f_gas"] < 0.3)
+    assert bf.stellar_data["Reyes2012"]["delta"] == "200c"
+    assert {"M", "f_gas", "f_gas_m", "f_gas_p"} <= set(bf.gas_fits["Popesso2024"])
+    res = bf.fit(["Wicker2023", "Arnaud2007"], model="saturating")
+    assert res.popt.shape == (2,) and res.cov.shape == (2, 2)
+    with pytest.raises(ValueError):
+        bf.fit(["Wicker2023", "Vikhlinin2006_2500c"])  # mixed apertures
+    with pytest.raises(ValueError):
+        bf.plot(sources=["wicker_2022"])  # old-style keys are gone
+    # Vikhlinin: h = 0.71 and Planck18 rescaling, f_gas ∝ h^-3/2
+    expect = np.asarray(col["Vikhlinin2006"].table["f_gas"])[0] * (0.71 / bf.hubble) ** 1.5
+    assert np.isclose(bf.gas_data["Vikhlinin2006"]["f_gas"][0], expect, rtol=5e-3)
 
 
 def test_khalil_entries(col):

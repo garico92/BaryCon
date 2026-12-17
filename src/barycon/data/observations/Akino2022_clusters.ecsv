@@ -26,7 +26,7 @@
 #       Sect. 2.3, Eq. 3) and divided by M_WL, so f_gas and M have correlated scatter through both the mass and the aperture: do not fit
 #       these points naively, use Akino2022_relation', 'no aperture correction to the true-mass r500 applied here (Akino+22 apply one,
 #       Sect. 3.3 and App. C)', 'data provided by D. Eckert (priv. comm.): permission for public release to be confirmed']
-# - changelog: ['2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from data/Akino_2022_clusters.dat; f_gas and its errors
+# - changelog: ['2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026); f_gas and its errors
 #       recomputed from the tabulated masses (changes < 0.3%)']
 # - {id: Akino2022_clusters}
 # - {reference: 'Akino, D., Eckert, D., et al. 2022, Publ. Astron. Soc. Japan, 74, 175'}
@@ -44,7 +44,7 @@
 # - cosmology: {H0: 70.0, Ode0: 0.72, Om0: 0.28, note: 'Akino+22, Sect. 1'}
 # - redshift: {effective: null, max: 1.033, min: 0.031}
 # - {selection: X-ray in XXL}
-# - {table_source: 'data/Akino_2022_clusters.dat, transcribed by M. Douspis from mgas_r500wl_121020.fits (D. Eckert, priv. comm.)'}
+# - {table_source: 'data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026), transcribed by M. Douspis from mgas_r500wl_121020.fits (D. Eckert, priv. comm.)'}
 # - overlaps_with: [Akino2022_relation]
 # schema: astropy-2.0
 name z R_500c_kpc R_500c_kpc_err M_500c M_500c_lo M_500c_hi M_gas_500c M_gas_500c_lo M_gas_500c_hi f_gas f_gas_lo f_gas_hi

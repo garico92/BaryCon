@@ -24,7 +24,7 @@ from .cosmology import get_cosmology
 from .dataset import Dataset, Relation, read_entry
 from .schema import validate_meta
 from .fitting import fit, FitResult
-from .compat import BaryonFractions
+from .quicklook import BaryonFractions
 
 __all__ = [
     "__version__", "__data_version__", "load", "Collection", "Dataset", "Relation",

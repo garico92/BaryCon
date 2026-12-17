@@ -15,7 +15,7 @@
 # - {status: unverified}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: [legacy id 'Wicker 2022' (arXiv year); published 2023, cluster names missing]
+# - caveats: [arXiv in 2022; the id uses the 2023 journal year, cluster names missing]
 # - changelog: []
 # - {id: Wicker2023}
 # - {reference: 'Wicker, R., Douspis, M., Salvati, L., Aghanim, N. 2023, A&A, 674, A48'}

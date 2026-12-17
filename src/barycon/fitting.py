@@ -1,25 +1,22 @@
 r"""Fit analytic f(M[, z]) relations to selected entries.
 
-Three models (from the Douspis ``BaryonFractions`` package; names in brackets
-are accepted as aliases):
+Three models:
 
-``power_law`` [``gas_frac_M_simple``]
-    :math:`f = A\,(M/M_{\rm piv})^{\beta}` with a **fixed** pivot. The original
-    version also fitted :math:`M_{\rm piv}`, which is exactly degenerate with
-    :math:`A` (singular covariance).
-``saturating`` [``gas_frac_M_double``]
+``power_law``
+    :math:`f = A\,(M/M_{\rm piv})^{\beta}` with a **fixed** pivot (a free pivot is
+    exactly degenerate with :math:`A`).
+``saturating``
     :math:`f = f_{\rm b}\,x^{\beta}/(1+x^{\beta})`, :math:`x=M/M_t`; tends to the
     universal fraction :math:`f_{\rm b}=\Omega_{\rm b}/\Omega_{\rm m}` at high mass.
     Free: :math:`M_t, \beta`.
-``double_power_law_z`` [``gas_frac_M_z``]
+``double_power_law_z``
     :math:`f = \tfrac{\epsilon}{2}\,(x^{\alpha}+x^{\beta})\,[E(z)/E(z_{\rm ref})]^{\gamma}`,
     :math:`x=M/M_t`, :math:`z_{\rm ref}=0.3`. Free: :math:`M_t,\alpha,\beta,\gamma,\epsilon`.
     :math:`E(z)` is taken from the cosmology the data were homogenised to.
 
 Two estimators:
 
-* ``scatter=False`` (default): weighted least squares (``scipy.optimize.curve_fit``),
-  as in the original package;
+* ``scatter=False`` (default): weighted least squares (``scipy.optimize.curve_fit``);
 * ``scatter=True``: Gaussian likelihood with a free *fractional* intrinsic scatter
   :math:`\sigma_{\rm int}`, :math:`\sigma^2 = \sigma_f^2 + (\sigma_{\rm int} f_{\rm model})^2`.
   This is usually needed when combining samples: their reduced :math:`\chi^2` is ≫1.
@@ -40,7 +37,7 @@ from scipy import optimize
 
 from .cosmology import get_cosmology
 
-__all__ = ["MODELS", "ALIASES", "FitResult", "fit"]
+__all__ = ["MODELS", "FitResult", "fit"]
 
 Z_REF = 0.3
 
@@ -71,8 +68,6 @@ MODELS = {
                                needs_z=True, lower=(1e8, -np.inf, -np.inf, -np.inf, 0.0),
                                upper=(1e18, np.inf, np.inf, np.inf, np.inf)),
 }
-ALIASES = {"gas_frac_M_simple": "power_law", "gas_frac_M_double": "saturating",
-           "gas_frac_M_z": "double_power_law_z"}
 
 
 @dataclass
@@ -171,12 +166,11 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
     """Fit ``model`` to the *points* of a Dataset or Collection.
 
     Homogenise first (``col.homogenize(...)``); the fit uses masses in Msun/h of
-    the current cosmology when ``h_units`` (default, as in the original package).
+    the current cosmology when ``h_units`` (default).
     """
     from .dataset import Dataset
-    model = ALIASES.get(model, model)
     if model not in MODELS:
-        raise ValueError(f"Unknown model {model!r}; available: {list(MODELS)} (aliases {list(ALIASES)})")
+        raise ValueError(f"Unknown model {model!r}; available: {list(MODELS)}")
     spec = MODELS[model]
     col = _as_collection(data)
     entries = [e for e in col if isinstance(e, Dataset) and quantity in e.quantities]
@@ -220,10 +214,6 @@ def fit(data, model="power_law", quantity="f_gas", *, p0=None, pivot=None, h_uni
         p0 = {"power_law": [np.median(f), 0.3], "saturating": [np.median(M), 0.5],
               "double_power_law_z": [np.median(M), 0.3, 0.7, 0.0, 0.1]}[model]
     p0 = list(np.atleast_1d(p0).astype(float))
-    if model == "power_law" and len(p0) == 3:  # old (Mp, beta, amp) signature
-        pivot = p0[0]
-        p0 = [p0[2], p0[1]]
-        notes.append("3-parameter power law: pivot fixed to p0[0] (M_p and amplitude are degenerate)")
 
     func = spec["func"]
 

@@ -17,7 +17,7 @@
 # - {status: unverified}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: [uses posterior ('M_post') masses as in legacy code; consider M_WL for an independent mass, 'check the aperture of Mgas (R500
+# - caveats: [uses posterior ('M_post') masses; consider M_WL for an independent mass, 'check the aperture of Mgas (R500
 #       from WL?)']
 # - changelog: []
 # - {id: Mulroy2019}

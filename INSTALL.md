@@ -14,7 +14,7 @@ Check:
 ```python
 import barycon
 print(barycon.__version__, barycon.__data_version__)
-from barycon import BaryonFractions        # or: from baryon_fractions import BaryonFractions
+from barycon import BaryonFractions
 fig, ax = BaryonFractions().plot_gas_fractions_M()
 ```
 

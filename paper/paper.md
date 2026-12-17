@@ -84,7 +84,7 @@ redshift-dependent concentration–mass relation [@Duffy2008, or any relation av
 with a model the user states explicitly: a power law $f_{\rm gas}(<r)\propto r^{\eta}$ for
 gas, and a central galaxy plus satellites tracing the dark matter for stars. Stellar masses are converted between IMFs with constant factors [@MadauDickinson2014], and the hydrostatic-bias correction rescales both the mass and the aperture.
 
-**Interfaces.** A `Collection` can be filtered (by quantity, aperture, mass estimator, redshift or status), homogenised, plotted against mass or redshift, exported as one long table, and its sources returned as BibTeX. The `BaryonFractions` class exposes the same homogenised data as dictionaries of arrays, with plotting and fitting methods, for quick-look use and for existing notebooks.
+**Interfaces.** A `Collection` can be filtered (by quantity, aperture, mass estimator, redshift or status), homogenised, plotted against mass or redshift, exported as one long table, and its sources returned as BibTeX. The `BaryonFractions` class exposes the same homogenised data as dictionaries of arrays, with plotting and fitting methods, for quick-look use.
 
 **Fitting.** Selected samples can be fitted with three analytical forms:
 

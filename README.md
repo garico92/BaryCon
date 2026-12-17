@@ -21,11 +21,6 @@ shells), total-mass estimators (hydrostatic, lensing, scaling relations, dynamic
 stellar IMFs. BaryCon stores each measurement **as published**, together with every
 assumption needed to interpret it, and lets you homogenise, plot and fit them **explicitly**.
 
-> **Legacy compilation.** The original `baryon_fractions` compilation (tables, notebook and
-> plotting scripts) is kept on the [`legacy`](https://github.com/garico92/BaryCon/tree/legacy) branch (tag `legacy-v0.1.0`) for reference
-> only. It is deprecated and no longer maintained: its known errors are corrected in BaryCon
-> (see the [audit](https://github.com/garico92/BaryCon/blob/legacy/AUDIT.md)).
-
 ## Install
 
 ```bash
@@ -36,23 +31,24 @@ pip install -e ".[dev]"                                 # from a clone
 
 ## Quick start: dictionary interface (`BaryonFractions`)
 
-Everything is already converted to the target
-cosmology (Planck18 by default) and masses are in M☉/h.
+Every entry as plain arrays, keyed by entry id, already converted to the target cosmology
+(Planck18 by default, Chabrier IMF); masses are in M☉/h, within each entry's own aperture.
 
 ```python
-from barycon import BaryonFractions          # `from baryon_fractions import ...` still works
-import matplotlib.pyplot as plt
+from barycon import BaryonFractions
 
 bf = BaryonFractions()                        # or BaryonFractions(hubble=0.7)
-fig, ax = bf.plot_gas_fractions_M()           # f_gas vs M500
+fig, ax = bf.plot_gas_fractions_M()           # f_gas vs M500c (delta="200c" for r200c entries)
 fig, ax = bf.plot_gas_fractions_z()           # f_gas vs redshift
 fig, ax = bf.plot_stellar_fractions()
 
-d = bf.gas_data["wicker_2022"]                # M500, M500_p/m/err, f_gas, f_gas_p/m/err, redshift, reference
-akino = bf.gas_fits["akino_2022"]             # M500, f_gas, f_gas_m, f_gas_p (band)
+d = bf.gas_data["Wicker2023"]                 # M, M_p/m/err, f_gas, f_gas_p/m/err, delta, redshift, reference
+band = bf.gas_fits["Akino2022_relation"]      # M, f_gas (median), f_gas_m, f_gas_p (16-84% band)
 
-popt, pcov = bf.fit(["wicker_2022", "arnaud_2007"], fit_type="gas_frac_M_double", scatter=True)
-bf.plot_best_fit(data=["wicker_2022", "arnaud_2007"])
+res = bf.fit(["Wicker2023", "Arnaud2007"], model="saturating", scatter=True)
+print(res.summary())
+fig, ax = bf.plot_gas_fractions_M(sources=["Wicker2023", "Arnaud2007"], fit_sources=None)
+res.plot(ax=ax)
 ```
 
 ## Quick start: metadata interface (`barycon.load`)
@@ -135,10 +131,8 @@ HSE = hydrostatic equilibrium (not corrected for a mass bias unless you call
 | Path | Content |
 |---|---|
 | `src/barycon/` | the package; curated entries with metadata in `src/barycon/data/observations/` |
-| `data/` | raw text tables as transcribed from the papers; `tools/migrate_from_text.py data src/barycon/data` rebuilds the entries from them |
-| `tools/`, `templates/` | migration and BibTeX tools; templates for new entries |
+| `tools/`, `templates/` | BibTeX and logo tools; templates for new entries |
 | `docs/`, `examples/`, `paper/` | homologation notes and figures, example scripts, JOSS paper |
-| `legacy/` | the original plotting scripts and notebook, frozen |
 
 ## Contribute your measurement
 

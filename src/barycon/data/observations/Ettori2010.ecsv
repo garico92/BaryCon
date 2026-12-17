@@ -19,8 +19,8 @@
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
-# - changelog: ['Legacy code converted M200 of Table 2 to M500 with NFW. Table 2 M200 is the *dark* mass (Mtot - Mgas), so M500,tot was
-#       underestimated by ~18%. Now computed from R500 and z.', "names/redshifts independently transcribed by Aric\xF2 and Douspis: identical"]
+# - changelog: ['M500,tot computed from R500 and z: Table 2 M200 is the *dark* mass (Mtot - Mgas), and converting it to M500
+#       with NFW underestimates M500,tot by ~18%.', "names/redshifts independently transcribed by Aric\xF2 and Douspis: identical"]
 # - {id: Ettori2010}
 # - {reference: 'Ettori, S., Gastaldello, F., Leccardi, A., et al. 2010, A&A, 524, A68 (values from the Corrigendum, A&A 526, C1, 2011)'}
 # - {bibcode: 2010A&A...524A..68E}

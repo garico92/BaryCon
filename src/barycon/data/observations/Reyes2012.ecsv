@@ -16,7 +16,7 @@
 # - {status: needs_check}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['LEGACY BUG FIXED: columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*); legacy code used them as errors on M* and
+# - caveats: ['columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*), not errors on M* and
 #       f_star', 'binned in stellar mass: mass and fraction errors are fully anti-correlated', 'single central galaxies: the cluster BCG+satellite
 #       aperture model does not apply', IMF to be recorded]
 # - changelog: []

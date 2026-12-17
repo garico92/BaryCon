@@ -13,8 +13,7 @@
 # - {status: needs_check}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['file had no redshifts/names: re-extract from CDS with z, Lext and IN_ZVLIM flags', 'legacy header said [1e14 Msun]; values
-#       are in 1e13 Msun (plot_stellar_fractions.py used 1e14)', 'columns 2-3 and 5-6 were lower/upper *bounds*, converted here to errors',
+# - caveats: ['file had no redshifts/names: re-extract from CDS with z, Lext and IN_ZVLIM flags', 'masses are in 1e13 Msun', 'columns 2-3 and 5-6 were lower/upper *bounds*, converted here to errors',
 #     f_gas and M500 both derive from the same X-ray data -> correlated errors, 1806 rows with -1 sentinels and 1 rows with f_gas=0 removed]
 # - changelog: []
 # - {id: Bulbul2024}
@@ -30,7 +29,7 @@
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: xray_scaling_relation, proxy_details: 'count-rate-mass relation,
 #       WL calibrated (Ghirardini+24, Grandis+24, Kleinebreil+24)', unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: 'VERIFY: catalogue fiducial cosmology; legacy script used h=0.6715 (copy-paste)'}
+# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: 'VERIFY: catalogue fiducial cosmology'}
 # - redshift: {effective: 0.2, max: 1.32, min: 0.003}
 # - {selection: X-ray (extent) selected; strongly incomplete at low mass}
 # - {table_source: CDS J/A+A/685/A106 (catalogue)}

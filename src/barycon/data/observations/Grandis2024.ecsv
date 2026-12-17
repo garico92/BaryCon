@@ -40,7 +40,7 @@
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: mixed, proxy_details: 'differs per survey: see the mass_proxy
 #       column', unit: Msun}
-# - cosmology: {H0: 67.0, Ode0: 0.7, Om0: 0.3, note: 'VERIFY: legacy used h=0.67 for all rows'}
+# - cosmology: {H0: 67.0, Ode0: 0.7, Om0: 0.3, note: 'VERIFY: h=0.67 assumed for all rows'}
 # - stellar: {imf: null, includes_bcg: true, includes_icl: false}
 # - redshift: {effective: 0.3, max: 1.3, min: 0.0}
 # - {table_source: Table 1}

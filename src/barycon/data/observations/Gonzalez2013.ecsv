@@ -37,7 +37,7 @@
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: xray_scaling_relation, proxy_details: M500 from the X-ray
 #       temperature in (0.15-0.5) R500 via the Vikhlinin+09 M-T relation (as described by Kravtsov+18), unit: Msun}
-# - cosmology: {H0: 67.15, Ode0: 0.6825, Om0: 0.3175, note: Planck 2013; VERIFY exact values used in Tables 6-7 (legacy h=0.6715)}
+# - cosmology: {H0: 67.15, Ode0: 0.6825, Om0: 0.3175, note: Planck 2013; VERIFY exact values used in Tables 6-7}
 # - stellar: {imf: null, includes_bcg: true, includes_icl: true}
 # - redshift: {effective: null, max: 0.1223, min: 0.0571}
 # - {table_source: 'Tables 6 and 7 (Planck cosmology); redshifts from Simbad/Sanderson+13 (Douspis, Oct 2026)'}

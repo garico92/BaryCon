@@ -19,7 +19,7 @@
 # - {status: unverified}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['LEGACY BUG FIXED: f_star was rescaled as h^-3/2 (gas scaling); stellar fractions scale as h^-1', IMF to be recorded]
+# - caveats: ['f_star scales as h^-1 (not h^-3/2 like f_gas)', IMF to be recorded]
 # - changelog: []
 # - {id: Zhang2011}
 # - {reference: "Zhang, Y.-Y., Lagan\xE1, T. F., Pierini, D., et al. 2011, A&A, 535, A78"}

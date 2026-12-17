@@ -32,7 +32,7 @@ docs = ["mkdocs-material", "mkdocstrings[python]"]
 barycon = "barycon.cli:main"
 
 [project.urls]
-# Canonical host: GitHub (repo renamed from baryon_fractions to barycon at the merge to main)
+# Canonical host: GitHub
 Homepage = "https://github.com/garico92/BaryCon"
 Repository = "https://github.com/garico92/BaryCon.git"
 Issues = "https://github.com/garico92/BaryCon/issues"

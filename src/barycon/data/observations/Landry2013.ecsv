@@ -15,8 +15,8 @@
 # - {status: needs_check}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['legacy file had no column header: meaning inferred (Mgas[1e13]/Mtot[1e14] reproduces f_gas to <6%); radius column units
-#       (arcsec?) unverified', not plotted by the legacy scripts]
+# - caveats: ['no column header in the source table: meaning inferred (Mgas[1e13]/Mtot[1e14] reproduces f_gas to <6%); radius column units
+#       (arcsec?) unverified']
 # - changelog: []
 # - {id: Landry2013}
 # - {reference: 'Landry, D., Bonamente, M., Giles, P., et al. 2013, MNRAS, 433, 2790'}

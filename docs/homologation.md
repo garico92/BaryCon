@@ -50,7 +50,7 @@ Size of the effect (from `cosmology_factors`):
 
 **Units of the x-axis.** Masses are stored in physical M☉ for the authors' cosmology. With
 `h_units=True` they are multiplied by the *target* h. That is valid only *after*
-`to_cosmology`. Multiplying each paper's mass by its own h (as the legacy scripts did) is
+`to_cosmology`. Multiplying each paper's mass by its own h is
 equivalent for pure-h differences but is not the same operation.
 
 ## 2. Overdensity definitions and apertures
@@ -66,8 +66,6 @@ mass:
 | 1e14 | 1.44 | 1.55 |
 | 1e15 | 1.50 | 1.63 |
 
-The legacy code used a single z = 0 table with no redshift dependence.
-
 **Fractions** cannot be converted with the total-mass profile alone:
 
 * **Gas** is less concentrated than dark matter, so f_gas(<r) rises with r. BaryCon assumes a
@@ -80,10 +78,6 @@ The legacy code used a single z = 0 table with no redshift dependence.
   f_BCG = 0.41, 0.17 and 0.07 at 1e13, 1e14 and 1e15 M☉, so f★(<r200)/f★(<r500) = 0.89, 0.95
   and 0.98.
 * **Shells** (e.g. Mantz+22, 0.8–1.2 r2500c) are never converted.
-
-The legacy stellar plot had a secondary right-hand axis mapping f★,500 → f★,200 computed at one
-pivot mass (1e14). Because the mapping depends on mass, that axis was only correct at the pivot.
-It has been removed in favour of an explicit `to_delta`.
 
 ## 3. Mass proxy
 
@@ -119,7 +113,7 @@ of ~2 offset between SPT and the low-z samples in `paper/stellar_fractions_500c.
 | id | H0 | Ω_m | Δ | aperture | proxy | IMF | z | status |
 |---|---|---|---|---|---|---|---|---|
 | Arnaud2007 | 70 | 0.3 | 500c | sphere | HSE | – | 0.03–0.16 | unverified |
-| Vikhlinin2006 | **71** | 0.3 | 500c, 2500c | sphere | HSE | – | 0.01–0.23 | unverified |
+| Vikhlinin2006 | 71 | 0.3 | 500c, 2500c | sphere | HSE | – | 0.01–0.23 | unverified |
 | Sun2009 | 73 | 0.24 | 500c | sphere | HSE | – | ≤0.12 | unverified |
 | Giodini2009 | 72 | 0.258 | 500c | sphere | WL-cal. L_X | Salpeter | 0–1 | unverified (f_gas derived) |
 | Ettori2010 | 70 | 0.3 | 500c | sphere | HSE | – | 0.09–0.31 | unverified |
@@ -133,12 +127,12 @@ of ~2 offset between SPT and the low-z samples in `paper/stellar_fractions_500c.
 | Mulroy2019 | 70 | 0.3 | 500c | sphere | WL | – | 0.15–0.31 | unverified |
 | Akino2022_relation | 70 | 0.28 | 500c | sphere | WL | ? | 0.03–1.03 | needs_check |
 | Akino2022_clusters | 70 | 0.28 | 500c (r500 from WL) | sphere | WL (indiv.) | – | 0.03–1.03 | needs_check |
-| Mantz2022 | 70 | 0.3 | 2500c | **shell 0.8–1.2** | HSE | – | 0–1.2 | unverified |
+| Mantz2022 | 70 | 0.3 | 2500c | shell 0.8–1.2 | HSE | – | 0–1.2 | unverified |
 | Wicker2023 | 70? | 0.3? | 500c | sphere | HSE | – | 0.06–0.55 | unverified |
 | Bulbul2024 | 70? | 0.3? | 500c | sphere | WL-cal. SR | – | 0–1.3 | needs_check |
 | Grandis2024 | per survey | | 500c | sphere | per row (SZ, WL-cal., WL) | ? | – | needs_check |
 | Popesso2024 | 67.74 | 0.3089 | 500c, 200c | sphere | mixed | – | ≲0.2 | needs_check |
 | Khalil2026 | 70? | 0.3? | 500c, 200c | sphere | dynamical? | – | 0.01–0.03 | needs_check |
 
-**Bold** = differs from what the legacy scripts used. `?` = to be checked against the paper
+`?` = to be checked against the paper
 (tracked as GitHub issues labelled `verify-metadata`).

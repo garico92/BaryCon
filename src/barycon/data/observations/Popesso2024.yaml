@@ -7,8 +7,8 @@ meta:
   - M. Douspis
   added: '2026-11-06'
   caveats:
-  - "LEGACY BUG FIXED: published fit has no pivot (M in Msun); legacy band combined (A\xB1dA)(M)^(B\xB1\
-    dB) at M=1 Msun, inflating the band by ~2x at 1e15. Here the fractional normalisation error is ASSUMED\
+  - "published fit has no pivot (M in Msun); propagating the errors as (A\xB1dA)(M)^(B\xB1\
+    dB) at M=1 Msun would inflate the band by ~2x at 1e15. Here the fractional normalisation error is ASSUMED\
     \ to apply at the 1e14 pivot -> ask authors for the covariance"
   - mass range approximate; redshift range to verify
   changelog:
