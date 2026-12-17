@@ -7,12 +7,10 @@
 
 # BaryCon — Baryon Constraints in galaxy groups and clusters
 
-*An open, community-maintained collection of gas, stellar and baryon fractions in galaxy
+*An open, community-maintained collection of baryon (gas and stellar) fractions in galaxy
 groups and clusters, with explicit and traceable homogenisation, plotting and fitting.*
 
-G. Aricò & M. Douspis and contributors.
-
-**Documentation:** <https://garico92.github.io/BaryCon/> (user guide, data catalogue with one page per entry, API, and a step-by-step guide to add your data).
+G. Aricò & M. Douspis, and contributors.
 
 ![gas fractions](paper/gas_fractions_500c.png)
 
@@ -94,6 +92,11 @@ mycol = bc.load().filter(
 
 Command line: `barycon list --quantity f_star`, `barycon info Kravtsov2018`,
 `barycon validate my_entry.ecsv`.
+
+## Documentation
+
+Full documentation, including user guide, data catalogue with one page per entry, API, and a step-by-step guide to add your data, is available at 
+<https://garico92.github.io/BaryCon/>.
 
 ## Contents (data release 2026.12.0)
 
