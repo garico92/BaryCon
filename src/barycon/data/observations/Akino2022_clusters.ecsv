@@ -17,7 +17,7 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: [M. Douspis, D. Eckert]
 # - {added: '2026-12-01'}
 # - caveats: [individual WL masses are not bias corrected (Akino+22 correct them before fitting); no correction applied here, 'very noisy
@@ -29,7 +29,7 @@
 #       for fits and tables', 'data provided by D. Eckert (co-author of Akino+22), who agreed to their public release']
 # - changelog: ['2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026);
 #       f_gas and its errors recomputed from the tabulated masses (changes < 0.3%)', '2026-12-17: show_in_plots: false (the relation represents
-#       this sample in plots)', '2026-12-17: release agreed by D. Eckert; metadata checked against arXiv:2111.10080 Sect. 1, 2.3 -> verified']
+#       this sample in plots)', '2026-12-17: release agreed by D. Eckert; metadata checked against arXiv:2111.10080 Sect. 1, 2.3 -> complete']
 # - {id: Akino2022_clusters}
 # - {reference: 'Akino, D., Eckert, D., et al. 2022, Publ. Astron. Soc. Japan, 74, 175'}
 # - {bibcode: 2022PASJ...74..175A}

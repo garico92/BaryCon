@@ -42,7 +42,7 @@ meta:
   extracted: false
   table_source: Table 2 (journal version)
   caveats: []
-  status: needs_check
+  status: incomplete
   contributors:
   - Your Name
   added: '2026-11-01'

@@ -149,8 +149,8 @@ def test_limit_arrows_point_the_right_way(with_limits):
     assert len(hbars) == len(with_limits)
 
 
-# ------------------------------------------------------------- needs_check marker
-def test_needs_check_marked_in_legend(col):
+# ------------------------------------------------------------- incomplete marker
+def test_incomplete_marked_in_legend(col):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -161,7 +161,7 @@ def test_needs_check_marked_in_legend(col):
     labels = {t.get_text() for leg in ax.figure.legends for t in leg.get_texts()}
     assert {"Arnaud+07", "Khalil+26", "Grandis+24", "Popesso+24 (fit) (?)"} <= labels
     plt.close("all")
-    ax = sel.plot("f_gas", mark_needs_check=False)
+    ax = sel.plot("f_gas", mark_incomplete=False)
     labels = {t.get_text() for leg in ax.figure.legends for t in leg.get_texts()}
     assert not any("(?)" in lab for lab in labels)
     plt.close("all")
@@ -194,11 +194,11 @@ def test_hidden_entries_not_plotted(col):
 
 
 # ------------------------------------------------------------- status and per-row cosmology
-def test_status_is_verified_or_needs_check(col):
-    assert {e.meta["status"] for e in col} <= {"verified", "needs_check"}
+def test_status_is_complete_or_incomplete(col):
+    assert {e.meta["status"] for e in col} <= {"complete", "incomplete"}
     assert not any("verified_by" in e.meta for e in col)
     meta = copy.deepcopy(col["Arnaud2007"].meta)
-    meta["status"] = "unverified"
+    meta["status"] = "verified"
     with pytest.raises(jsonschema.ValidationError):
         bc.validate_meta(meta)
 
@@ -241,4 +241,4 @@ def test_added_columns():
     col = bc.load()
     assert "name" in col["Wicker2023"].table.colnames
     assert len(col["Landry2013"]) == 35 and np.isfinite(col["Landry2013"].table["z"]).all()
-    assert col["Akino2022_clusters"].meta["status"] == "verified"
+    assert col["Akino2022_clusters"].meta["status"] == "complete"

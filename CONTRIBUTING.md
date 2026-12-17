@@ -50,10 +50,10 @@ Every metadata field is described in `src/barycon/schema.py` and in the document
 (https://garico92.github.io/BaryCon/data/schema.html), with a step-by-step guide at
 https://garico92.github.io/BaryCon/contributing/data.html.
 
-## Status and verification
-Two values. `needs_check` (default for new entries, and for any entry with a known open
-question described in `caveats`; open an issue for it) and `verified`, once a maintainer or an
-original author has checked the metadata and the table against the paper; who checked what is
+## Status
+Two values. `incomplete` (default for new entries, and for any entry with something missing or
+unclear, described in `caveats`; open an issue for it) and `complete`, once the metadata and the
+table have been checked against the paper and nothing needed is missing; who checked what is
 recorded in `changelog`.
 
 ## Code contributions

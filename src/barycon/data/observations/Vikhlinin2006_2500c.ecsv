@@ -15,12 +15,12 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
 # - changelog: [h = 0.71 as stated in the paper (h = 0.72 would shift M by 1.4% and f_gas by 2.1%), '2026-12-17: checked against ApJ 640,
-#       691 (journal version) Sect. 1, Tables 1 and 4 -> verified', '2026-12-17: H0 71 -> 72 (journal version, Sect. 1)']
+#       691 (journal version) Sect. 1, Tables 1 and 4 -> complete', '2026-12-17: H0 71 -> 72 (journal version, Sect. 1)']
 # - {id: Vikhlinin2006_2500c}
 # - {reference: 'Vikhlinin, A., Kravtsov, A., Forman, W., et al. 2006, ApJ, 640, 691'}
 # - {bibcode: 2006ApJ...640..691V}

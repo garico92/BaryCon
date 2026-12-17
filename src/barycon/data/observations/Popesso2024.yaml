@@ -1,7 +1,7 @@
 meta:
   kind: observation
   extracted: false
-  status: needs_check
+  status: incomplete
   contributors:
   - "G. Aric\xF2"
   - M. Douspis

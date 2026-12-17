@@ -13,14 +13,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*), not errors on M* and f_star', 'binned in stellar mass: mass
 #       and fraction errors are fully anti-correlated', 'single central galaxies: the cluster BCG+satellite aperture model does not apply',
 #     'stellar masses: Bell+03 M/L lowered by 0.15 dex, Kroupa IMF (Sect. 2.4, footnote 3)']
-# - changelog: ['2026-12-17: cosmology (Sect. 1), IMF (Sect. 2.4) and table (Table 5) checked against arXiv:1110.4107; needs_check ->
-#       unverified', '2026-12-17: checked against arXiv:1110.4107 Sect. 1, 2.4, Table 5 -> verified']
+# - changelog: ['2026-12-17: cosmology (Sect. 1), IMF (Sect. 2.4) and table (Table 5) checked against arXiv:1110.4107', '2026-12-17: checked
+#       against arXiv:1110.4107 Sect. 1, 2.4, Table 5 -> complete']
 # - {id: Reyes2012}
 # - {reference: 'Reyes, R., Mandelbaum, R., Gunn, J. E., et al. 2012, MNRAS, 425, 2610'}
 # - {bibcode: 2012MNRAS.425.2610R}

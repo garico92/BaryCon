@@ -2,8 +2,8 @@
 
 ## 0.1.1 — data 2026.12.0 (2026-12-17)
 ### Data: every entry checked against its paper (2026-12-17)
-- `status` is now `verified` or `needs_check` only; `verified_by` removed (who checked what, against
-  which sections and tables, is in each entry's `changelog`). 24 entries `verified`; `needs_check`:
+- `status` is now `complete` or `incomplete` only; `verified_by` removed (who checked what, against
+  which sections and tables, is in each entry's `changelog`). 24 entries `complete`; `incomplete`:
   Popesso2024 and Popesso2024_200c (need covariance or pivot halo mass).
 - Vikhlinin2006 (+_2500c): H0 = 72, as in the journal version (Sect. 1, Table 4); arXiv v1 used 71.
 - Zhang2011: masses are from galaxy velocity dispersions (Sect. 2.2): `mass.proxy` hydrostatic ->

@@ -31,9 +31,9 @@
 #       0.5 (see default_cut); load(apply_default_cuts=False)[''Bulbul2024''].select(''ext_like > 6'') applies another']
 # - changelog: ['2026-12-17: cosmology set to the eRASS1 best fit (was H0=70, Om0=0.3), see cosmology.note', '2026-12-17: rebuilt from
 #       CDS J/A+A/685/A106/emain with names, redshifts, z type, contamination probability and gas masses; same 10440 systems and values
-#       as before; needs_check -> verified', '2026-12-17: rebuilt from CDS J/A+A/685/A106/emain with names, redshifts, z type, contamination
-#       probability and gas masses; same 10440 systems and values as before; needs_check -> verified', '2026-12-17: default cut pcont
-#       < 0.5 (Sect. 3.3)']
+#       as before; incomplete -> complete', '2026-12-17: rebuilt from CDS J/A+A/685/A106/emain with names, redshifts, z type, contamination
+#       probability and gas masses; same 10440 systems and values as before; incomplete -> complete', '2026-12-17: default cut pcont <
+#       0.5 (Sect. 3.3)']
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - cosmology: {H0: 67.77, Ode0: 0.71, Om0: 0.29, note: 'eRASS1 best-fit cosmology used for R500, M500 and f_gas (Bulbul+24 Sect. 5.2-5.3):
 #       Om0=0.29 (Ghirardini+24, arXiv:2402.08458, abstract), H0 under a tight Planck prior N(67.77, 0.6) (Ghirardini+24 Table 1, Sect.
@@ -51,7 +51,7 @@
 # - redshift: {effective: null, max: 1.3219, min: 0.0031}
 # - {reference: 'Bulbul, E., Liu, A., Kluge, M., et al. 2024, A&A, 685, A106'}
 # - {selection: X-ray (extent) selected; strongly incomplete at low mass}
-# - {status: verified}
+# - {status: complete}
 # - {table_source: 'CDS J/A+A/685/A106, table emain (doi:10.26093/cds/vizier.36850106), retrieved 2026-12-17 from the VizieR mirror vizier.cfa.harvard.edu
 #     (CDS Strasbourg offline)'}
 # - {url: 'https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/685/A106'}

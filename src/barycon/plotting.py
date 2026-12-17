@@ -206,13 +206,13 @@ def plot_relation(e, quantity, ax=None, h_units=True, n_samples=2000, **kw):
 
 def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend=True,
                     proxy_legend_loc="upper left", legend_loc="below", legend_ncol=4, x="M",
-                    mark_needs_check=True, include_hidden=False, **kw):
+                    mark_incomplete=True, include_hidden=False, **kw):
     """Plot every entry of a collection that has ``quantity``.
 
     Two legends: the datasets (colour) and the mass proxies (marker). With
     ``legend_loc="below"`` the dataset legend is placed under the axes, across the
-    figure width. With ``mark_needs_check`` (default), the legend label of a dataset
-    with ``status: needs_check`` ends with ``(?)``: an open question is documented in
+    figure width. With ``mark_incomplete`` (default), the legend label of a dataset
+    with ``status: incomplete`` ends with ``(?)``: what is missing is documented in
     its ``caveats`` (see ``entry.info()``). Entries with ``show_in_plots: false`` are
     skipped unless ``include_hidden=True``.
     """
@@ -240,14 +240,14 @@ def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend
             else:
                 families.add(entry_family(e))
             handles.setdefault(short_label(e), Patch(color=dataset_color(e), label=short_label(e)))
-            if e.meta["status"] == "needs_check":
+            if e.meta["status"] == "incomplete":
                 flagged.add(short_label(e))
         elif x == "M":
             plot_relation(e, quantity, ax=ax, h_units=h_units, **kw)
             handles.setdefault(short_label(e) + " (fit)",
                                (Patch(color=dataset_color(e), alpha=0.25, lw=0),
                                 Line2D([], [], color=dataset_color(e), lw=1.6)))
-            if e.meta["status"] == "needs_check":
+            if e.meta["status"] == "incomplete":
                 flagged.add(short_label(e) + " (fit)")
     if hidden and not handles:
         import warnings
@@ -275,7 +275,7 @@ def plot_collection(col, quantity, ax=None, h_units=True, universal=None, legend
         from matplotlib.legend_handler import HandlerTuple
         keys = sorted(handles)
         hs = [handles[k] for k in keys]
-        labels = [k + " (?)" if mark_needs_check and k in flagged else k for k in keys]
+        labels = [k + " (?)" if mark_incomplete and k in flagged else k for k in keys]
         common = dict(handles=hs, labels=labels, frameon=False, ncol=legend_ncol, columnspacing=1.0,
                       handlelength=1.2, handletextpad=0.4, labelspacing=0.3,
                       handler_map={tuple: HandlerTuple(ndivide=1, pad=0)})

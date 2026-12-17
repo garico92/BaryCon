@@ -3,7 +3,7 @@ Contribute data
 
 New measurements, corrections and checks of existing entries are all welcome. The most valuable
 contribution is **your own published measurement, entered by you**: nobody knows its conventions
-better, and an entry checked by an author of the paper becomes ``status: verified``.
+better.
 
 This page explains, step by step, how to add a measurement, and lists every field and every option.
 
@@ -19,7 +19,7 @@ The five rules
    2. **One paper × one aperture = one entry = one file**, named ``<id>.ecsv`` or ``<id>.yaml``.
    3. **Masses in physical** :math:`M_\odot`, **errors as positive 1σ deltas** in ``<col>_lo`` and ``<col>_hi``.
    4. **Write down every assumption.** If something is unclear in the paper, say so in ``caveats``
-      and set ``status: needs_check``: an honest question mark is better than a silent guess.
+      and leave ``status: incomplete``: an honest question mark is better than a silent guess.
    5. **Credit the authors**: add the BibTeX of the paper.
 
 Choose how to contribute
@@ -225,7 +225,7 @@ Python (b): it writes the header, the units and the quoting for you.
        "extracted": False,
        "table_source": "Table 1 (journal version)",
        "caveats": [],
-       "status": "needs_check",
+       "status": "incomplete",
        "contributors": ["Your Name"],
        "added": "2026-12-17",
        "changelog": [],
@@ -391,7 +391,7 @@ complete reference (types, allowed values) is at the end of this step and in :do
 ``H0``, ``Om0``, ``Ode0``
    as in the paper. ``Ode0: null`` (or 1 − Om0) means flat ΛCDM.
 ``note``
-   how you inferred it if the paper is not explicit (and then ``status: needs_check``). Several
+   how you inferred it if the paper is not explicit (and then ``status: incomplete``). Several
    cosmologies (a compilation)? Use the most common one and explain in ``note`` and ``caveats``.
 
 **5.6 Stellar** (stellar entries; ``null`` values for gas-only entries)
@@ -419,8 +419,8 @@ complete reference (types, allowed values) is at the end of this step and in :do
 ``caveats``
    list of strings: everything a careful user must know.
 ``status``
-   ``needs_check`` for a new entry. It becomes ``verified`` at review, once a maintainer (or you,
-   if you are an author of the paper) has checked the metadata and the table against the paper.
+   ``incomplete`` for a new entry. It becomes ``complete`` at review, once the metadata and the
+   table have been checked against the paper and nothing needed is missing.
 ``contributors``
    your name(s).
 ``added``
@@ -593,11 +593,11 @@ entry against the paper and may ask questions in the pull request.
 Status after review
 ^^^^^^^^^^^^^^^^^^^
 
-* ``verified``: the metadata and the table values have been checked against the paper by a
-  maintainer or by an author of the paper (who checked it, and against which sections and tables,
-  is written in ``changelog``);
-* ``needs_check``: not checked yet, or a known open question, described in ``caveats`` and tracked
-  in an issue (label ``verify-metadata``). Such entries are marked ``(?)`` in plot legends.
+* ``complete``: the metadata and the table values have been checked against the paper and nothing
+  needed is missing (who checked it, and against which sections and tables, is written in
+  ``changelog``);
+* ``incomplete``: not checked yet, or something missing or unclear, described in ``caveats`` and
+  tracked in an issue (label ``verify-metadata``). Such entries are marked ``(?)`` in plot legends.
 
 Recipes for special cases
 -------------------------
@@ -643,8 +643,8 @@ Recipes for special cases
 
 **Correcting an existing entry.**
    Edit the file, keep the id, add a dated line to ``changelog`` explaining the change and its
-   source, adjust ``caveats`` / ``status``, and explain in the pull request. Do not set
-   ``verified`` yourself unless you are an author of the paper.
+   source, adjust ``caveats`` / ``status``, and explain in the pull request. Set ``complete``
+   only when the open questions in ``caveats`` are resolved.
 
 **Simulations and emulators.**
    ``kind: simulation`` / ``emulator`` exist in the schema but conventions are not fixed yet: open

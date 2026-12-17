@@ -16,12 +16,12 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [f_star scales as h^-1 (not h^-3/2 like f_gas), 'stellar masses from the galaxy luminosity function with Kauffmann+03 M/L,
 #       Salpeter IMF; BCG inclusion not stated explicitly; ICL not included']
-# - changelog: ['2026-12-17: checked against arXiv:1109.0390 Sect. 2.2, Tables 1-2 -> verified', '2026-12-17: mass proxy hydrostatic ->
+# - changelog: ['2026-12-17: checked against arXiv:1109.0390 Sect. 2.2, Tables 1-2 -> complete', '2026-12-17: mass proxy hydrostatic ->
 #       dynamical (velocity dispersion, Sect. 2.2); IMF Salpeter']
 # - {id: Zhang2011}
 # - {reference: "Zhang, Y.-Y., Lagan\xE1, T. F., Pierini, D., et al. 2011, A&A, 535, A78"}

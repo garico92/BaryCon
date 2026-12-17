@@ -81,8 +81,8 @@ evaluated (:meth:`~barycon.dataset.Relation.evaluate`).
 Status of an entry
 ------------------
 
-Two values: ``verified`` once a maintainer or an author of the paper has checked the metadata and
-the table against the paper (recorded in ``changelog``), and ``needs_check`` otherwise: a new entry,
-or a known open question described in ``caveats``. In :meth:`Collection.plot <barycon.collection.Collection.plot>` the legend
-label of such an entry ends with ``(?)`` (``mark_needs_check=False`` to turn it off); the open question
+Two values: ``complete`` once the metadata and the table have been checked against the paper and
+nothing needed is missing (recorded in ``changelog``), and ``incomplete`` otherwise: a new entry,
+or something missing or unclear, described in ``caveats``. In :meth:`Collection.plot <barycon.collection.Collection.plot>` the legend
+label of such an entry ends with ``(?)`` (``mark_incomplete=False`` to turn it off); what is missing
 is in ``entry.info()`` and on the entry's page in the :doc:`/data/catalogue`.

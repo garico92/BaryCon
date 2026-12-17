@@ -85,7 +85,7 @@ Plot
    ax.set_xscale("log")
 
 Colour identifies the publication (the same in every figure), marker the mass-proxy family; a
-``(?)`` after a name marks an entry with ``status: needs_check``. Masses on the x axis are in
+``(?)`` after a name marks an entry with ``status: incomplete``. Masses on the x axis are in
 :math:`M_\odot/h` of the *current* cosmology (``h_units=True``); call ``to_cosmology`` first.
 
 Get the numbers

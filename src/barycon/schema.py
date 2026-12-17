@@ -279,7 +279,7 @@ SCHEMA = {
                 "note": {
                     "type": "string",
                     "description": "Free text, e.g. how the cosmology was inferred when the paper is not "
-                    "explicit (then also ``status: needs_check``).",
+                    "explicit (then also ``status: incomplete``).",
                     "examples": ["h=0.7 assumed (Sect. 2)"],
                 },
             },
@@ -420,11 +420,12 @@ SCHEMA = {
             "examples": [["f_gas within the WL r500"]],
         },
         "status": {
-            "enum": ["verified", "needs_check"],
-            "description": "``verified``: checked against the paper (metadata and table values) by a "
-            "maintainer or an author of the paper; ``needs_check``: not yet checked, or a known open "
-            "question that is described in ``caveats``. New entries start as ``needs_check``.",
-            "examples": ["needs_check"],
+            "enum": ["complete", "incomplete"],
+            "description": "``complete``: metadata and table values checked against the paper, nothing "
+            "needed is missing (what was checked is in ``changelog``); ``incomplete``: not yet checked, "
+            "or something missing or unclear, described in ``caveats``. New entries start as "
+            "``incomplete``.",
+            "examples": ["incomplete"],
         },
         "contributors": {
             "type": "array",

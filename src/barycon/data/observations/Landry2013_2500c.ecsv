@@ -13,14 +13,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['columns from Table 11 of arXiv:1211.4626: r_Delta [arcsec], Mgas [1e13 Msun], Mtot [1e14 Msun], f_gas, for the Vikhlinin-profile
 #       model (rows ''Vikh'')', redshifts from Table 1; 35 clusters (the 10 non-Abell ones added on 2026-12-17)]
-# - changelog: ['2026-12-17: cosmology (Sect. 1) and column meanings (Table 11) checked against arXiv:1211.4626; needs_check -> unverified',
-#     '2026-12-17: checked against arXiv:1211.4626 Sect. 1, Tables 1 and 11 -> verified', '2026-12-17: added z (Table 1) and the 10 clusters
-#       MS1455+2232, RXJ0437.1+0043, RXJ0439.0+0715, RXJ1720.1+2638, RXJ2129.6+0005, Z2089, Z3146, Z5247, Z5768, Z7215 (Table 11, Vikh)']
+# - changelog: ['2026-12-17: cosmology (Sect. 1) and column meanings (Table 11) checked against arXiv:1211.4626', '2026-12-17: checked
+#       against arXiv:1211.4626 Sect. 1, Tables 1 and 11 -> complete', '2026-12-17: added z (Table 1) and the 10 clusters MS1455+2232,
+#       RXJ0437.1+0043, RXJ0439.0+0715, RXJ1720.1+2638, RXJ2129.6+0005, Z2089, Z3146, Z5247, Z5768, Z7215 (Table 11, Vikh)']
 # - {id: Landry2013_2500c}
 # - {reference: 'Landry, D., Bonamente, M., Giles, P., et al. 2013, MNRAS, 433, 2790'}
 # - {bibcode: 2013MNRAS.433.2790L}

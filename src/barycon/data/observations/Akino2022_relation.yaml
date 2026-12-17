@@ -1,7 +1,7 @@
 meta:
   kind: observation
   extracted: false
-  status: verified
+  status: complete
   contributors:
   - "G. Aric\xF2"
   - M. Douspis
@@ -15,9 +15,9 @@ meta:
   - '2026-12: cosmology corrected to Om0 = 0.28, Ode0 = 0.72 (Akino+22, Sect. 1); z range 0.031-1.033
     (Sect. 2.1)'
   - '2026-12-17: IMF (Chabrier, Sect. 2.2) and redshift evolution (Sect. 3.8, Table 5) checked against
-    arXiv:2111.10080; needs_check -> unverified'
+    arXiv:2111.10080'
   - '2026-12-17: checked against arXiv:2111.10080 Appendix E Table 7 (fits without E(z)), Sect. 2.2, 3.8
-    -> verified'
+    -> complete'
   id: Akino2022_relation
   reference: Akino, D., Eckert, D., Okabe, N., et al. 2022, PASJ, 74, 175
   bibcode: 2022PASJ...74..175A

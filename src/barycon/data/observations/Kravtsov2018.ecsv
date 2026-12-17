@@ -19,7 +19,7 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['M500 is the 2nd numeric column (11.96 for A2142), consistent with R500 and z to <7%. The 4th column (15.60) is not M500:
@@ -27,8 +27,8 @@
 #     'M_gas_500c = the unlabelled 4th numeric column of Table 1 (arXiv:1401.7329), in 1e13 Msun: it is below M500 for MKW4 and RXJ1159+5531
 #       (raw 0.46 vs 0.56), so it cannot be M200; the implied f_gas = 0.08-0.13 rises with mass as expected']
 # - changelog: ['column mapping and cosmology/IMF checked against arXiv:1401.7329 2026-10-31', mass proxy = Y_X (paper text) 2026-11-06,
-#     '2026-12-17: M_gas_500c_tentative -> M_gas_500c (column identified, see caveats); cosmology and Chabrier IMF confirmed (Sect. 1);
-#       needs_check -> unverified', '2026-12-17: checked against arXiv:1401.7329 Sect. 1, Table 1 -> verified']
+#     '2026-12-17: M_gas_500c_tentative -> M_gas_500c (column identified, see caveats); cosmology and Chabrier IMF confirmed (Sect. 1)',
+#     '2026-12-17: checked against arXiv:1401.7329 Sect. 1, Table 1 -> complete']
 # - {id: Kravtsov2018}
 # - {reference: 'Kravtsov, A. V., Vikhlinin, A. A., Meshcheryakov, A. V. 2018, Astronomy Letters, 44, 8'}
 # - {bibcode: 2018AstL...44....8K}

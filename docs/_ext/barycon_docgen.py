@@ -250,7 +250,7 @@ def write_entry_page(e, out: Path, bib: dict, all_ids):
     title = e.id
     L += [f".. _entry-{e.id}:", "", title, "=" * len(title), ""]
     st = m["status"]
-    badge = {"verified": "success", "needs_check": "warning"}[st]
+    badge = {"complete": "success", "incomplete": "warning"}[st]
     L += [
         f":bdg-{badge}:`{st}` :bdg-info:`{m['data_type']}` :bdg-primary:`{m['kind']}` "
         + " ".join(f":bdg-light:`{q}`" for q in m["quantities"]),
@@ -482,7 +482,7 @@ PROXY_SHORT = {
     "simulation": "sim.",
     "mixed": "mixed",
 }
-STATUS_BADGE = {"verified": "success", "needs_check": "warning"}
+STATUS_BADGE = {"complete": "success", "incomplete": "warning"}
 
 
 def _zr(zr):

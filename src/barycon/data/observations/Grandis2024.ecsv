@@ -22,7 +22,7 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['one point per survey at its pivot mass (physical Msun in the source cosmology); slope_* = B - 1, the local logarithmic
@@ -34,7 +34,7 @@
 #       do not fit jointly', 'IMF: Chabrier for both stellar rows (Chiu+18 Sect. 3.3.1, Akino+22 Sect. 2.2)']
 # - changelog: ['2026-12-17: cosmology (Sect. 1), homogenisation (Sect. 3.3) and IMF checked against arXiv:2309.02920', '2026-12-17: rebuilt
 #       from Sect. 2.1 (full precision, WtG error 0.005, stellar slope error 0.13 for SPT), per-row cosmology columns H0/Om0 from the
-#       source papers, overlaps completed -> verified']
+#       source papers, overlaps completed -> complete']
 # - {id: Grandis2024}
 # - {reference: 'Grandis, S., et al. 2024, MNRAS (compilation in their Table 1), arXiv:2309.02920'}
 # - {bibcode: null}

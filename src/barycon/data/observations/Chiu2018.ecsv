@@ -18,14 +18,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [fraction errors propagated assuming independent errors (they are correlated), 'f_gas and f_star computed from M_ICM, M_star
 #       and M500 of Table 2 (the paper tabulates masses, not fractions); satellites integrated down to 1e10 Msun; no ICL (Sect. 3.3)',
 #     'redshifts from Chiu+18 Table 1: 61 spectroscopic (Ruel+14, Bayliss+16), the rest photometric (Sect. 2.1)']
 # - changelog: ['metadata (cosmology, IMF, units) checked against the paper 2026-10-31', redshifts added (Douspis) 2026-11, '2026-12-17:
-#       checked against arXiv:1711.00917 Sect. 1, 3.3, Table 2 (M500, M_ICM, M_star) -> verified', '2026-12-17: redshifts from Chiu+18
+#       checked against arXiv:1711.00917 Sect. 1, 3.3, Table 2 (M500, M_ICM, M_star) -> complete', '2026-12-17: redshifts from Chiu+18
 #       Table 1 (were Simbad; 21 differ by > 0.005)']
 # - {id: Chiu2018}
 # - {reference: 'Chiu, I., Mohr, J. J., McDonald, M., et al. 2018, MNRAS, 478, 3072'}

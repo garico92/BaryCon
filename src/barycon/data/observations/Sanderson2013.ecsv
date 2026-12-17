@@ -12,11 +12,11 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
-# - changelog: ['2026-12-17: checked against arXiv:1212.1613 Sect. 1, 2.2, Table 3 -> verified']
+# - changelog: ['2026-12-17: checked against arXiv:1212.1613 Sect. 1, 2.2, Table 3 -> complete']
 # - {id: Sanderson2013}
 # - {reference: 'Sanderson, A. J. R., O''Sullivan, E., Ponman, T. J., et al. 2013, MNRAS, 429, 3288'}
 # - {bibcode: 2013MNRAS.429.3288S}

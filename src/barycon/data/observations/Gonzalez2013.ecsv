@@ -19,13 +19,13 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [stellar mass includes ICL (unlike most other entries), 'no IMF: stellar masses use a dynamical M/L, Upsilon_I = 2.65 (Cappellari+06),
 #       between the Chabrier and Salpeter values (Sect. 4.2); to_imf therefore leaves f_star unchanged']
-# - changelog: ['2026-12-17: cosmology and IMF checked against arXiv:1309.3565 (Sect. 1, 4.2, 5.3.4, Appendix); needs_check -> unverified',
-#     '2026-12-17: checked against arXiv:1309.3565 Sect. 1, 4.2, 5.3.4, Tables 6-7 -> verified']
+# - changelog: ['2026-12-17: cosmology and IMF checked against arXiv:1309.3565 (Sect. 1, 4.2, 5.3.4, Appendix)', '2026-12-17: checked
+#       against arXiv:1309.3565 Sect. 1, 4.2, 5.3.4, Tables 6-7 -> complete']
 # - {id: Gonzalez2013}
 # - {reference: 'Gonzalez, A. H., Sivanandam, S., Zabludoff, A. I., Zaritsky, D. 2013, ApJ, 778, 14'}
 # - {bibcode: 2013ApJ...778...14G}

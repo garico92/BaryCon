@@ -191,7 +191,7 @@ class Collection:
         """Plot ``quantity`` against mass (``x="M"``) or redshift (``x="z"``).
 
         Keywords go to :func:`barycon.plotting.plot_collection` (``universal``, ``legend``,
-        ``mark_needs_check``, ``include_hidden`` ...).
+        ``mark_incomplete``, ``include_hidden`` ...).
         """
         from .plotting import plot_collection
         return plot_collection(self, quantity, ax=ax, h_units=h_units, x=x, **kw)

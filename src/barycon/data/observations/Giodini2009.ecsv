@@ -11,14 +11,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: verified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['f_gas is NOT measured: it is a mean fit to Vikhlinin+06, Arnaud+07 and Sun+09 (already in this collection) -> excluded
 #       by default from f_gas analyses', 'Salpeter IMF: multiply by ~0.63 for Chabrier (use .to_imf())', 'M500 from the WL-calibrated
 #       L_X-M200 relation (Leauthaud+10), converted to M500 with an NFW profile of c = 5 (Sect. 2.2); ICL excluded (Sect. 4.4.3)']
 # - changelog: ['metadata (cosmology, IMF, f_gas origin) checked against the paper 2026-10-31', '2026-12-17: checked against arXiv:0904.0448
-#       Sect. 1, 2.2, 2.3, 4.4.3, Table 2 -> verified']
+#       Sect. 1, 2.2, 2.3, 4.4.3, Table 2 -> complete']
 # - {id: Giodini2009}
 # - {reference: 'Giodini, S., Pierini, D., Finoguenov, A., et al. 2009, ApJ, 703, 982'}
 # - {bibcode: 2009ApJ...703..982G}

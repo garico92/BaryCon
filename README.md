@@ -101,7 +101,7 @@ Full documentation, including user guide, data catalogue with one page per entry
 ## Contents (data release 2026.12.0)
 
 20 publications, 26 entries, ~11,100 systems, 10¹¹–10¹⁵·⁵ M☉, 0 < z < 1.3.
-`(?)` in plots = `status: needs_check` (an open question is documented in the entry).
+`(?)` in plots = `status: incomplete` (what is missing is documented in the entry).
 Per-entry assumptions: [`docs/homologation.md`](docs/homologation.md).
 
 | id | quantities | aperture | total mass | z | N | reference |
@@ -145,8 +145,7 @@ HSE = hydrostatic equilibrium (not corrected for a mass bias unless you call
 2. **Merge request / pull request**: copy `templates/points_template.ecsv` or `templates/relation_template.yaml`, run `barycon validate`, open the request.
 3. **E-mail** the maintainers.
 
-Details: [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor guide](https://garico92.github.io/BaryCon/contributing/data.html). Authors who check their own entry get
-`status: verified`.
+Details: [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor guide](https://garico92.github.io/BaryCon/contributing/data.html).
 
 ## Citing
 
