@@ -4,32 +4,42 @@ Design rule: **nothing is converted silently**. Each function below returns the
 converted values *and* every :class:`~barycon.dataset.Dataset` method that uses
 them appends a human-readable line to ``dataset.history``.
 
-Physics summary (see ``docs/homologation.md`` for the full derivation)
---------------------------------------------------------------------
+Physics summary (see ``docs/homologation.md`` and ``docs/notes/cosmology_rescaling.pdf``)
+-------------------------------------------------------------------------------------------
 Observations measure quantities inside a fixed *angular* aperture :math:`\theta`.
 Changing cosmology at fixed redshift rescales the angular-diameter distance by
 :math:`a \equiv d_A^{\rm new}(z)/d_A^{\rm old}(z)` (the luminosity distance
 scales identically at fixed z), so that inside a fixed angle
 
-* total mass (hydrostatic, and to first order lensing / scaling relations)
-  :math:`M \propto d_A^{p_M}` with :math:`p_M = 1`;
-* gas mass :math:`M_{\rm gas} \propto d_A^{5/2}` (emission measure);
+* total mass :math:`M \to Q\,M` with :math:`Q = a^{p_M}\,(E^{\rm new}/E^{\rm old})^{\gamma}`;
+  :math:`p_M = 1` for hydrostatic masses with spectroscopic temperatures, lensing
+  (to first order) and dynamical masses, :math:`p_M = 1/2` for hydrostatic masses
+  from SZ pressure and X-ray density; :math:`\gamma` is the explicit :math:`E(z)`
+  exponent of a scaling relation (0 otherwise);
+* gas mass :math:`M_{\rm gas} \propto d_A^{p_{\rm gas}}`, :math:`p_{\rm gas}=5/2`
+  from X-ray emission measure, :math:`2` from SZ pressure over X-ray temperature;
 * stellar mass :math:`M_\star \propto d_L^2 \propto d_A^2` (luminosity).
 
-The overdensity radius is then re-solved, because :math:`\rho_c(z)\propto H^2(z)`
-also changes. Writing :math:`M(<r) \propto r^{\alpha_M}` and
-:math:`f(<r) \propto r^{\eta}` locally around :math:`r_\Delta`, the new aperture is
-:math:`\theta_{\rm new} = s\,\theta_{\rm old}` with
+The overdensity radius is then re-solved, because the threshold
+:math:`\Delta\,\rho_{\rm ref}(z)` also changes (:math:`\rho_{\rm ref}=\rho_c`,
+:math:`\Omega_m(z)\rho_c`, or :math:`\Delta_{\rm vir}(z)\rho_c`). Writing
+:math:`M(<r) \propto r^{\alpha_M}` and :math:`f(<r) \propto r^{\eta}` locally
+around :math:`r_\Delta`, the new aperture is :math:`\theta_{\rm new} = s\,\theta_{\rm old}` with
 
-.. math:: s^{3-\alpha_M} = a^{p_M-3}\,\rho_c^{\rm old}(z)/\rho_c^{\rm new}(z),
+.. math:: s^{3-\alpha_M} = Q\,a^{-3}\,
+          \frac{\Delta\rho_{\rm ref}^{\rm old}(z)}{\Delta\rho_{\rm ref}^{\rm new}(z)},
 
-and :math:`M_\Delta \to a^{p_M} s^{\alpha_M} M_\Delta`,
-:math:`f_{\rm gas} \to a^{5/2-p_M} s^{\eta_{\rm gas}} f_{\rm gas}`,
-:math:`f_\star \to a^{2-p_M} s^{\eta_\star} f_\star`.
+and :math:`M_\Delta \to Q\,s^{\alpha_M} M_\Delta`,
+:math:`f_{\rm gas} \to a^{p_{\rm gas}} Q^{-1} s^{\eta_{\rm gas}} f_{\rm gas}`,
+:math:`f_\star \to a^{2} Q^{-1} s^{\eta_\star} f_\star`. By default
+:math:`\alpha_M` is the NFW slope at :math:`r_\Delta` for each halo
+(:func:`nfw_mass_slope`); :math:`\eta` is the slope of the *enclosed* fraction.
 
-For a pure change of :math:`h` one finds :math:`s=1` exactly and recovers the
-textbook :math:`M\propto h^{-1}`, :math:`f_{\rm gas}\propto h^{-3/2}`,
-:math:`f_\star\propto h^{-1}`.
+For a pure change of :math:`h`, :math:`s=1` exactly **only if** :math:`Q\propto a`
+(:math:`p_M=1`, :math:`\gamma` irrelevant), and then
+:math:`M\propto h^{-1}`, :math:`f_{\rm gas}\propto h^{-3/2}`,
+:math:`f_\star\propto h^{-1}` for any profile. For :math:`p_M\neq1`,
+:math:`s=a^{(p_M-1)/(3-\alpha_M)}` and the result depends on :math:`\alpha_M`.
 """
 from __future__ import annotations
 
@@ -48,6 +58,7 @@ SlopeLike = Union[float, Callable[[np.ndarray], np.ndarray]]
 __all__ = [
     "distance_ratio",
     "cosmology_factors",
+    "nfw_mass_slope",
     "hse_bias_factors",
     "parse_delta",
     "delta_threshold",
@@ -66,7 +77,8 @@ __all__ = [
 # 1. Cosmology rescaling at fixed observables
 # --------------------------------------------------------------------------
 
-#: Default local log-slope of the total mass profile at r500c (NFW, c500~3).
+#: Local log-slope of M(<r) at r500c used when no mass is available to compute the
+#: NFW slope (NFW with c500~3; 1.03 for c500=2, 0.79 for c500=4).
 ALPHA_M_DEFAULT = 0.9
 #: Default local log-slope of the enclosed gas fraction profile near r500c.
 ETA_GAS_DEFAULT = 0.3
@@ -87,47 +99,107 @@ def cosmology_factors(
     cosmo_from,
     cosmo_to,
     *,
+    delta: str = "500c",
+    mass: ArrayLike | None = None,
     mass_distance_exponent: float = 1.0,
-    alpha_M: float = ALPHA_M_DEFAULT,
+    mass_E_exponent: float = 0.0,
+    mass_calibration_redshift: float | None = None,
+    gas_distance_exponent: float = 2.5,
+    alpha_M: SlopeLike | None = None,
     eta_gas: float = ETA_GAS_DEFAULT,
     eta_star: float = ETA_STAR_DEFAULT,
+    cm_model: str = "duffy08",
 ) -> dict:
-    """Multiplicative factors to move a measurement between cosmologies.
+    r"""Multiplicative factors to move a measurement between cosmologies.
+
+    The derivation is in the documentation (*Derivation: halo masses and baryon fractions
+    varying cosmology*, ``docs/notes/cosmology_rescaling.md``, also as PDF).
 
     Parameters
     ----------
     z : float or array
         Redshift(s) of the objects.
     cosmo_from, cosmo_to : cosmology specs (see :func:`barycon.get_cosmology`)
+    delta : str
+        Overdensity of the aperture (``'500c'``, ``'200m'``, ``'vir'``). Sets the
+        reference density whose change moves the aperture: :math:`\rho_c(z)`,
+        :math:`\Omega_m(z)\rho_c(z)`, or :math:`\Delta_{\rm vir}(z)\rho_c(z)`.
+    mass : array, optional
+        Total masses :math:`M_\Delta` (physical Msun, ``cosmo_from``), used only to
+        compute the NFW slope when ``alpha_M`` is ``None``.
     mass_distance_exponent : float
-        :math:`p_M` in :math:`M(<\\theta)\\propto d_A^{p_M}`. 1 for hydrostatic
-        masses; ~1 is also used for weak-lensing and scaling-relation masses
-        (an approximation, recorded in the dataset history).
-    alpha_M, eta_gas, eta_star : float
-        Local logarithmic slopes of :math:`M(<r)`, :math:`f_{\\rm gas}(<r)`,
-        :math:`f_\\star(<r)` at the aperture. Only matter when :math:`\\Omega_m`
-        or :math:`w` change; for pure-:math:`h` changes the result is exact.
+        :math:`p_M` in :math:`M(<\theta)\propto d_A^{p_M}`: 1 for hydrostatic masses
+        with spectroscopic temperatures, weak lensing (to first order) and dynamical
+        masses; 1/2 for hydrostatic masses from SZ pressure and X-ray density;
+        :math:`k\beta` for a scaling relation :math:`M\propto(\mathcal{O}d_A^k)^\beta`
+        whose normalisation is held fixed. Only :math:`p_M=1` leaves the aperture
+        unchanged for a pure change of :math:`h`.
+    mass_E_exponent : float
+        :math:`\gamma` of an explicit :math:`E(z)^\gamma` factor in the mass–observable
+        relation (0 if none).
+    mass_calibration_redshift : float, optional
+        Redshift :math:`z_c` of the sample that calibrated the relation, if the
+        calibration masses themselves move with the cosmology (:math:`p=1`). Then
+        :math:`Q = a^{p_M}a_c^{1-p_M}(R/R_c)^{\gamma}` with :math:`R=E^{\rm new}/E^{\rm old}`,
+        which is :math:`a` at :math:`z=z_c`. ``None``: normalisation held fixed,
+        :math:`Q = a^{p_M}R^{\gamma}`.
+    gas_distance_exponent : float
+        :math:`p_{\rm gas}` in :math:`M_{\rm gas}(<\theta)\propto d_A^{p_{\rm gas}}`:
+        5/2 from the X-ray emission measure, 2 from SZ pressure over X-ray temperature.
+    alpha_M : float, callable or None
+        Local slope :math:`d\ln M/d\ln r` at :math:`r_\Delta`. ``None`` (default): the
+        NFW slope from the c–M relation ``cm_model`` if ``mass`` is given
+        (:func:`nfw_mass_slope`), else ``ALPHA_M_DEFAULT``. A callable receives ``mass``.
+    eta_gas, eta_star : float
+        Local slopes :math:`d\ln f/d\ln r` of the **enclosed** fractions
+        :math:`f_{\rm gas}(<r)`, :math:`f_\star(<r)` at :math:`r_\Delta`.
 
     Returns
     -------
     dict with keys ``mass``, ``f_gas``, ``f_star``, ``M_gas``, ``M_star``,
-    ``radius`` (physical) and ``s`` (angular aperture ratio).
+    ``radius`` (physical), ``s`` (angular aperture ratio), ``a`` (distance ratio),
+    ``Q`` (total-mass factor at fixed angle) and ``alpha_M`` (slope used).
     """
     c1, c2 = get_cosmology(cosmo_from), get_cosmology(cosmo_to)
     z = np.atleast_1d(np.asarray(z, dtype=float))
+    M = None if mass is None else np.atleast_1d(np.asarray(mass, dtype=float))
+    if M is not None:
+        z = np.broadcast_to(z, np.broadcast_shapes(z.shape, M.shape)).copy()
+        M = np.broadcast_to(M, z.shape)
     a = distance_ratio(z, c1, c2)
-    rho_ratio = (c1.efunc(z) * c1.H0.value) ** 2 / (c2.efunc(z) * c2.H0.value) ** 2  # rho_old/rho_new
     pM = mass_distance_exponent
-    s = (a ** (pM - 3.0) * rho_ratio) ** (1.0 / (3.0 - alpha_M))
+    R = c2.efunc(z) / c1.efunc(z)
+    if mass_calibration_redshift is None:
+        Q = a**pM * R**mass_E_exponent
+    else:
+        zc = float(mass_calibration_redshift)
+        ac = distance_ratio(zc, c1, c2)
+        Rc = c2.efunc(zc) / c1.efunc(zc)
+        Q = a**pM * ac ** (1.0 - pM) * (R / Rc) ** mass_E_exponent
+    thr_ratio = delta_threshold(delta, z, c1) / delta_threshold(delta, z, c2)  # old/new
+    if alpha_M is None:
+        if M is None:
+            alpha = np.full(z.shape, ALPHA_M_DEFAULT)
+        else:
+            alpha = nfw_mass_slope(M, z, delta, c1, cm_model=cm_model)
+            alpha = np.where(np.isfinite(alpha), alpha, ALPHA_M_DEFAULT)
+    elif callable(alpha_M):
+        alpha = np.asarray(alpha_M(M), dtype=float)
+    else:
+        alpha = np.asarray(alpha_M, dtype=float)
+    s = (Q * a**-3.0 * thr_ratio) ** (1.0 / (3.0 - alpha))
+    pg = gas_distance_exponent
     return {
         "a": a,
         "s": s,
-        "mass": a**pM * s**alpha_M,
+        "Q": Q,
+        "alpha_M": np.broadcast_to(alpha, z.shape),
+        "mass": Q * s**alpha,
         "radius": a * s,
-        "M_gas": a**2.5 * s ** (alpha_M + eta_gas),
-        "M_star": a**2.0 * s ** (alpha_M + eta_star),
-        "f_gas": a ** (2.5 - pM) * s**eta_gas,
-        "f_star": a ** (2.0 - pM) * s**eta_star,
+        "M_gas": a**pg * s ** (alpha + eta_gas),
+        "M_star": a**2.0 * s ** (alpha + eta_star),
+        "f_gas": a**pg / Q * s**eta_gas,
+        "f_star": a**2.0 / Q * s**eta_star,
     }
 
 
@@ -278,6 +350,44 @@ def convert_mass_definition(
         _, rf = _nfw_convert_one(M200, ci, zz, delta_from, cosmo)
         out[i], rr[i] = mt, rt / rf
     return (out, rr) if return_radius_ratio else out
+
+
+def nfw_mass_slope(
+    M: ArrayLike, z: ArrayLike, delta: str, cosmo, *, cm_model: str = "duffy08", c: ArrayLike | None = None
+) -> np.ndarray:
+    r"""Local slope :math:`\alpha_M = d\ln M(<r)/d\ln r` of an NFW halo at :math:`r_\Delta`.
+
+    :math:`\alpha_M = x^2/[(1+x)^2 m(x)]` with :math:`x = r_\Delta/r_s` and
+    :math:`m(x)=\ln(1+x)-x/(1+x)`. The concentration comes from ``cm_model`` (or ``c``,
+    :math:`c_{200c}` per object); :math:`M_{200c}` is found by fixed-point iteration.
+    Vectorised. Typical values at :math:`r_{500c}`: 1.03, 0.88, 0.79 for
+    :math:`c_{500}=2, 3, 4`.
+
+    Parameters
+    ----------
+    M : masses :math:`M_\Delta` in physical Msun for ``cosmo``.
+    z : redshift(s).
+    delta : overdensity of ``M`` (``'500c'``, ``'200m'``, ``'vir'`` ...).
+    cosmo : cosmology of the masses.
+    """
+    cosmo = get_cosmology(cosmo)
+    M = np.atleast_1d(np.asarray(M, dtype=float))
+    z = np.broadcast_to(np.atleast_1d(np.asarray(z, dtype=float)), M.shape)
+    thr = delta_threshold(delta, z, cosmo) / delta_threshold("200c", z, cosmo)
+    cfix = None if c is None else np.broadcast_to(np.atleast_1d(np.asarray(c, dtype=float)), M.shape)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        M200 = np.where(M > 0, M, np.nan)
+        for _ in range(1 if cfix is not None else 8):
+            cc = cfix if cfix is not None else concentration(M200, z, cosmo, cm_model)
+            target = thr * _m_nfw(cc) / cc**3  # m(x)/x^3 is decreasing in x
+            lo, hi = np.full(M.shape, 1e-3), np.full(M.shape, 1e3)
+            for _ in range(60):
+                mid = np.sqrt(lo * hi)
+                up = _m_nfw(mid) / mid**3 > target
+                lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+            x = np.where(np.isfinite(target), np.sqrt(lo * hi), np.nan)
+            M200 = M * _m_nfw(cc) / _m_nfw(x)
+        return x**2 / ((1.0 + x) ** 2 * _m_nfw(x))
 
 
 def radius_ratio(M_from, M_to, z, delta_from, delta_to, cosmo) -> np.ndarray:

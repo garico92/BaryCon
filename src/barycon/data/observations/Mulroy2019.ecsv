@@ -14,12 +14,15 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: [uses posterior ('M_post') masses; consider M_WL for an independent mass, 'check the aperture of Mgas (R500
-#       from WL?)']
-# - changelog: []
+# - caveats: [uses posterior ('M_post') masses; consider M_WL for an independent mass, 'M_gas is measured within r500,WL (Sect. 2.3) and
+#       divided by M_post: the gas aperture follows the weak-lensing mass, not the posterior one', 'M_500c is the posterior mass M_post
+#       (default). The weak-lensing mass of Okabe & Smith (2016) is kept in the column M_500c_WL: f_gas with WL masses is M_gas_500c /
+#       M_500c_WL, which also matches the WL aperture of M_gas']
+# - changelog: ['2026-12-17: checked against arXiv:1901.11276 Sect. 1, 2.3, Tables 1-2 -> complete', '2026-12-17: WL-mass option documented
+#       (column M_500c_WL)']
 # - {id: Mulroy2019}
 # - {reference: 'Mulroy, S. L., Farahi, A., Evrard, A. E., et al. 2019, MNRAS, 484, 60'}
 # - {bibcode: 2019MNRAS.484...60M}

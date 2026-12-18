@@ -14,11 +14,11 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['shell measurement: NOT comparable with f_gas(<r500c); never convert with to_delta()', relaxed-cluster selection]
-# - changelog: []
+# - changelog: ['2026-12-17: checked against arXiv:2111.09343 Sect. 2.1, Table 1 -> complete']
 # - {id: Mantz2022}
 # - {reference: 'Mantz, A. B., Morris, R. G., Allen, S. W., et al. 2022, MNRAS, 510, 131'}
 # - {bibcode: 2022MNRAS.510..131M}

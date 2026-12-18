@@ -13,13 +13,14 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: needs_check}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*), not errors on M* and
-#       f_star', 'binned in stellar mass: mass and fraction errors are fully anti-correlated', 'single central galaxies: the cluster BCG+satellite
-#       aperture model does not apply', IMF to be recorded]
-# - changelog: []
+# - caveats: ['columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*), not errors on M* and f_star', 'binned in stellar mass: mass
+#       and fraction errors are fully anti-correlated', 'single central galaxies: the cluster BCG+satellite aperture model does not apply',
+#     'stellar masses: Bell+03 M/L lowered by 0.15 dex, Kroupa IMF (Sect. 2.4, footnote 3)']
+# - changelog: ['2026-12-17: cosmology (Sect. 1), IMF (Sect. 2.4) and table (Table 5) checked against arXiv:1110.4107', '2026-12-17: checked
+#       against arXiv:1110.4107 Sect. 1, 2.4, Table 5 -> complete']
 # - {id: Reyes2012}
 # - {reference: 'Reyes, R., Mandelbaum, R., Gunn, J. E., et al. 2012, MNRAS, 425, 2610'}
 # - {bibcode: 2012MNRAS.425.2610R}
@@ -33,10 +34,10 @@
 # - aperture: {delta: 200c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_200c, definition: 200c, distance_exponent: 1.0, proxy: weak_lensing, proxy_details: stacked galaxy-galaxy lensing,
 #     unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: VERIFY}
-# - stellar: {imf: null, includes_bcg: true, includes_icl: false}
+# - cosmology: {H0: 70.0, Ode0: 0.73, Om0: 0.27, note: 'Om0=0.27, OL=0.73, sigma8=0.8, h=0.7 (arXiv:1110.4107, Sect. 1)'}
+# - stellar: {imf: kroupa, includes_bcg: true, includes_icl: false}
 # - redshift: {effective: 0.1, max: 0.2, min: 0.0}
-# - {table_source: Table 5}
+# - {table_source: 'Table 5 (Sect. 7.1): median log(M200c/M*) with +-1 and 2 sigma envelopes'}
 # schema: astropy-2.0
 log_M_star M_200c M_200c_lo M_200c_hi f_star f_star_lo f_star_hi f_star_2sig_lo f_star_2sig_hi
 9.0 0.00123 0.000681 0.000908 0.008128 0.003451 0.010069 0.005558 0.045575

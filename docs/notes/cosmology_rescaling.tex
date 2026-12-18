@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newcommand{\dA}{d_A}
+\newcommand{\dL}{d_L}
+\newcommand{\Mstar}{M_\star}
+\newcommand{\fgas}{f_{\rm gas}}
+\newcommand{\fstar}{f_\star}
+\newcommand{\old}{{\rm old}}
+\newcommand{\new}{{\rm new}}
+\newcommand{\rref}{\rho_{\rm ref}}
+
+\title{Halo masses and baryon fractions varying cosmology\\[2pt]
+\large Derivation of the scalings used by \texttt{barycon.conversions.cosmology\_factors}}
+\author{BaryCon notes}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A measurement of a halo mass or a baryon fraction is made inside an \emph{angular}
+aperture and converted to physical units with the distances of an assumed cosmology.
+We derive how each quantity changes when the cosmology is changed while the observables
+(angles, fluxes, surface brightnesses, temperatures, shears) are held fixed, including
+the re-solution of the overdensity radius $r_\Delta$. The result reduces exactly to the
+familiar $M\propto h^{-1}$, $\fgas\propto h^{-3/2}$, $\fstar\propto h^{-1}$ for a change of $h$
+alone, provided the mass scales linearly with distance. Section~\ref{sec:checks} checks the
+power-law approximation against an exact NFW solution, and Section~\ref{sec:caveats} lists
+how BaryCon implements the general case and what it leaves out.
+\end{abstract}
+
+\section{Set-up and notation}
+
+All quantities refer to one halo at redshift $z$, which is fixed: it is measured
+spectroscopically or photometrically and does not depend on cosmology. Observed are
+\begin{itemize}
+\item angles $\theta$ on the sky (an aperture, a profile in angular bins);
+\item fluxes $F$ and surface brightnesses $S(\theta)$;
+\item spectroscopic temperatures $T$, colours, shears $\gamma_t(\theta)$.
+\end{itemize}
+None of these depends on the cosmology used to interpret them. A cosmology enters only through
+\begin{itemize}
+\item the angular-diameter distance $\dA(z)$, which turns angles into lengths, $r=\dA\theta$;
+\item the luminosity distance $\dL(z)=(1+z)^2\dA(z)$, which turns fluxes into luminosities,
+      $L=4\pi\dL^2F$;
+\item the reference density $\rref(z)$ that defines the overdensity radius. For $\Delta$ defined
+      with respect to the critical density, $\rref=\rho_c(z)=3H^2(z)/(8\pi G)$; for the mean
+      matter density, $\rref=\Omega_m(z)\rho_c(z)=\Omega_{m,0}\rho_{c,0}(1+z)^3$.
+\end{itemize}
+Since $z$ is fixed, the duality relation gives the same factor for both distances:
+\begin{equation}
+a \equiv \frac{\dA^\new(z)}{\dA^\old(z)} = \frac{\dL^\new(z)}{\dL^\old(z)} .
+\label{eq:a}
+\end{equation}
+We write $X\propto \dA^{p}$ to mean that, at fixed observables, $X^\new = a^{p}X^\old$.
+
+\section{Masses inside a fixed angle}
+
+\subsection{Hydrostatic mass: $M(<\theta)\propto \dA$}
+
+Hydrostatic equilibrium of a spherical gas with density $n(r)$ and temperature $T(r)$ gives
+\begin{equation}
+M_{\rm HSE}(<r) = -\frac{k_B\,T(r)\,r}{G\mu m_p}
+\left[\frac{d\ln n}{d\ln r}+\frac{d\ln T}{d\ln r}\right].
+\label{eq:hse}
+\end{equation}
+At fixed angle, $r=\dA\theta\propto a$. The temperature is spectroscopic and independent of
+distance. The logarithmic slopes are independent of distance too: changing $\dA$ only
+rescales the radial coordinate by a constant and the density by a constant (see
+Section~\ref{sec:gas}), and neither changes $d\ln n/d\ln r=d\ln n/d\ln\theta$. Hence
+\begin{equation}
+M_{\rm HSE}(<\theta)\propto \dA \qquad (p_M=1).
+\end{equation}
+This needs the temperature to be spectroscopic. When the pressure comes instead from the SZ
+effect and the density from X-rays (as in X-COP-like analyses), $M\propto r\,P_e/n_e$ with
+$P_e\propto\dA^{-1}$ (from the Compton-$y$, a line-of-sight integral of $P_e$) and
+$n_e\propto\dA^{-1/2}$ (Section~\ref{sec:gas}), so the effective temperature $P_e/n_e\propto\dA^{-1/2}$
+and $M_{\rm HSE}(<\theta)\propto\dA^{1/2}$, i.e.\ $p_M=1/2$.
+
+\subsection{Weak-lensing mass}
+
+The projected mass inside $\theta$ is $M_{\rm 2D}(<\theta)=\pi(D_l\theta)^2\,\bar\kappa(<\theta)\,\Sigma_{\rm crit}$, with
+\begin{equation}
+\Sigma_{\rm crit}=\frac{c^2}{4\pi G}\frac{D_s}{D_l D_{ls}} .
+\end{equation}
+The convergence $\bar\kappa$ is fixed by the measured shear profile, so
+\begin{equation}
+M_{\rm WL}(<\theta)\propto D_l\,\frac{D_s}{D_{ls}} = \dA(z)\times\frac{D_s}{D_{ls}} .
+\end{equation}
+The ratio $D_s/D_{ls}$ does not depend on $H_0$, so for a change of $h$ alone $p_M=1$
+exactly. If $\Omega_m$ or $w$ change, $D_s/D_{ls}$ changes by a factor that depends on the
+source redshift distribution; it is close to unity for low-redshift lenses and is the
+reason for ``to first order'' in the summary. A deprojected (NFW-fit) mass inherits the same
+scaling to the same order.
+
+\subsection{Masses from scaling relations}
+\label{sec:scaling}
+
+If the mass comes from a calibrated relation $M = A\,[\mathcal{O}\,\dA^{k}]^{\beta}\,E(z)^{\gamma}$,
+where $\mathcal{O}$ is an observable and $\mathcal{O}\dA^k$ its distance-corrected version,
+then
+\begin{equation}
+M(<\theta)\propto \dA^{\,k\beta}\quad\Rightarrow\quad p_M = k\beta ,
+\end{equation}
+times $R^{\gamma}$ with $R\equiv E^\new(z)/E^\old(z)$, which is not a distance factor.
+Examples: $M$--$T_X$ has $p_M=0$; $M$--$L_X$ with $L\propto\dL^2$ and $\beta\simeq0.6$ gives
+$p_M\simeq1.2$; $M$--$Y_{\rm SZ}$ with $Y\dA^2\propto M^{1.79}$ gives $p_M\simeq 2/1.79\simeq1.1$;
+$M$--$Y_X$ with $Y_X=M_{\rm gas}T\propto\dA^{5/2}$ and $\beta\simeq0.57$ gives $p_M\simeq1.4$.
+
+This holds only if the normalisation $A$ is held fixed (e.g.\ taken from simulations). In
+practice $A$ is usually calibrated against direct masses $M_i$ (hydrostatic or lensing, $p=1$)
+of a sample at redshift $z_c$, in the same cosmology. Moving the calibration as well,
+$M_i\to a_cM_i$ and $\mathcal{O}_i\dA^k\to a_c^k\,\mathcal{O}_i\dA^k$ with $a_c\equiv a(z_c)$, so
+the refitted normalisation is $A^\new=A\,a_c^{1-k\beta}R_c^{-\gamma}$, $R_c\equiv R(z_c)$, and
+\begin{equation}
+Q\equiv\frac{M^\new(<\theta)}{M^\old(<\theta)} = a^{p_M}\,a_c^{\,1-p_M}\left(\frac{R}{R_c}\right)^{\gamma},
+\qquad p_M=k\beta .
+\label{eq:Qcal}
+\end{equation}
+At $z=z_c$, and for any $z$ when only $h$ changes ($a$ independent of $z$, $R=1$), this is
+$Q=a$: a relation calibrated on direct masses moves like a direct mass. Without a calibration
+redshift, $Q=a^{p_M}R^\gamma$. In BaryCon these are \texttt{mass.distance\_exponent} $=p_M$,
+\texttt{mass.E\_exponent} $=\gamma$ and \texttt{mass.calibration\_redshift} $=z_c$; the
+default $p_M=1$, $\gamma=0$ is the calibrated case at $z\simeq z_c$.
+
+\subsection{Gas mass from X-ray emission: $M_{\rm gas}(<\theta)\propto \dA^{5/2}$}
+\label{sec:gas}
+
+The X-ray surface brightness is an emission-measure integral along the line of sight,
+\begin{equation}
+S_X(\theta) = \frac{1}{4\pi(1+z)^4}\int n_e n_H\,\Lambda(T,Z)\,dl ,\qquad dl=\dA\,d\theta_\parallel .
+\end{equation}
+$\Lambda$ depends only on the spectroscopic $T$ and metallicity, and $(1+z)$ is fixed, so at
+fixed $S_X$ one has $n^2\dA=$ const, i.e.\ $n\propto \dA^{-1/2}$. The gas mass inside a sphere of
+radius $r=\dA\theta$ is then
+\begin{equation}
+M_{\rm gas}(<\theta)=\mu_e m_p\int_0^{r} 4\pi r'^2 n_e\,dr' \propto \dA^{-1/2}\,\dA^{3}=\dA^{5/2}.
+\end{equation}
+Equivalently, from the total flux: $L_X=4\pi\dL^2F=\Lambda\int n^2dV$ with $V\propto\dA^3$, so
+$n\propto\dL\,\dA^{-3/2}$ and $M_{\rm gas}\propto n\dA^3\propto \dL\dA^{3/2}$, which at fixed $z$ is
+again $a^{5/2}$. The density profile changes only by a constant factor, which is why the
+slopes in Eq.~\eqref{eq:hse} are unchanged.
+
+If instead the gas density is the deprojected SZ pressure divided by an X-ray temperature,
+$n_e=P_e/k_BT$ with $P_e\propto\dA^{-1}$, then $M_{\rm gas}(<\theta)\propto\dA^{2}$. We write
+$M_{\rm gas}(<\theta)\propto\dA^{p_{\rm gas}}$, with $p_{\rm gas}=5/2$ or 2
+(\texttt{gas.distance\_exponent}).
+
+\subsection{Stellar mass: $\Mstar(<\theta)\propto \dL^2$}
+
+The stellar mass is a luminosity times a mass-to-light ratio, $\Mstar=\Upsilon L$, with
+$L=4\pi\dL^2F$. At fixed $z$ and colour, $\Upsilon$ and the $k$-correction are fixed, so
+$\Mstar(<\theta)\propto\dL^2 = a^2$.
+
+\subsection{Summary at fixed angle}
+\label{sec:summary}
+
+\begin{equation}
+M(<\theta)\to a^{p_M}M,\qquad
+M_{\rm gas}(<\theta)\to a^{5/2}M_{\rm gas},\qquad
+\Mstar(<\theta)\to a^{2}\Mstar .
+\label{eq:fixedangle}
+\end{equation}
+For clarity the next sections use $a^{p_M}$ and $a^{5/2}$. In general, replace $a^{p_M}$ by the
+total-mass factor $Q$ of Eq.~\eqref{eq:Qcal} and $5/2$ by $p_{\rm gas}$ everywhere: e.g.\
+$s^{3-\alpha_M}=Q\,a^{-3}\rref^\old/\rref^\new$, $M_\Delta\to Qs^{\alpha_M}M_\Delta$,
+$\fgas\to a^{p_{\rm gas}}Q^{-1}s^{\eta_{\rm gas}}\fgas$, $\fstar\to a^2Q^{-1}s^{\eta_\star}\fstar$.
+These hold at \emph{any} angle, so the whole angular profile of each quantity is rescaled by a
+constant. What changes the problem is that the aperture $\theta_\Delta$ itself depends on the
+cosmology.
+
+\section{Re-solving the overdensity radius}
+
+\subsection{Exact condition}
+
+In each cosmology the aperture is defined by
+\begin{equation}
+M(<r_\Delta) = \frac{4\pi}{3}\,\Delta\,\rref(z)\,r_\Delta^3,\qquad r_\Delta=\dA\,\theta_\Delta .
+\label{eq:def}
+\end{equation}
+Write $M^\old(<\theta)$ for the mass profile measured in angle in the old cosmology, and
+$s\equiv\theta_\Delta^\new/\theta_\Delta^\old$. By Eq.~\eqref{eq:fixedangle},
+$M^\new(<\theta)=a^{p_M}M^\old(<\theta)$ at every $\theta$. Writing Eq.~\eqref{eq:def} in the new
+cosmology and dividing by the old one,
+\begin{equation}
+\frac{a^{p_M}M^\old(<s\,\theta_\Delta^\old)}{M^\old(<\theta_\Delta^\old)}
+=\frac{\rref^\new}{\rref^\old}\,\frac{(a\dA^\old s\,\theta_\Delta^\old)^3}{(\dA^\old\theta_\Delta^\old)^3}
+=\frac{\rref^\new}{\rref^\old}\,a^3s^3 .
+\end{equation}
+Defining the normalised profile $\mu(s)\equiv M^\old(<s\theta^\old_\Delta)/M^\old(<\theta^\old_\Delta)$,
+the exact condition is
+\begin{equation}
+\boxed{\;\mu(s)=a^{3-p_M}\,\frac{\rref^\new(z)}{\rref^\old(z)}\,s^3\;}
+\label{eq:exact}
+\end{equation}
+For an NFW profile with concentration $c_\Delta$, $\mu(s)=m(c_\Delta s)/m(c_\Delta)$ with
+$m(x)=\ln(1+x)-x/(1+x)$.
+
+\subsection{Local power law}
+
+Near the aperture, write $M(<r)\propto r^{\alpha_M}$, i.e.\ $\mu(s)=s^{\alpha_M}$ with
+\begin{equation}
+\alpha_M=\left.\frac{d\ln M}{d\ln r}\right|_{r_\Delta},\qquad
+\alpha_M^{\rm NFW}=\frac{c_\Delta^2}{(1+c_\Delta)^2\,m(c_\Delta)} .
+\end{equation}
+Eq.~\eqref{eq:exact} becomes $s^{\alpha_M}=a^{3-p_M}(\rref^\new/\rref^\old)s^3$, i.e.
+\begin{equation}
+\boxed{\;s^{\,3-\alpha_M}=a^{\,p_M-3}\,\frac{\rref^\old(z)}{\rref^\new(z)}\;}
+\label{eq:s}
+\end{equation}
+which is the BaryCon formula, with $\rref$ set by the overdensity definition. In logarithms,
+\begin{equation}
+\ln s = \frac{(p_M-3)\ln a-\ln(\rref^\new/\rref^\old)}{3-\alpha_M}.
+\label{eq:lns}
+\end{equation}
+Since $\alpha_M<3$ for any physical profile, the solution is unique. The physical aperture
+changes by $r_\Delta^\new/r_\Delta^\old=a\,s$.
+
+\section{Transformed masses and fractions}
+
+\paragraph{Total mass.} $M_\Delta^\new=M^\new(<\theta_\Delta^\new)=a^{p_M}M^\old(<s\theta^\old_\Delta)$, so
+\begin{equation}
+M_\Delta \to a^{p_M}\,s^{\alpha_M}\,M_\Delta .
+\end{equation}
+(Equivalently, from Eq.~\eqref{eq:def}: $M_\Delta\to(\rref^\new/\rref^\old)\,a^3s^3M_\Delta$, which is the same by Eq.~\eqref{eq:s}.)
+
+\paragraph{Gas and stellar masses.} Let the enclosed fraction have local slope
+$f(<r)\propto r^{\eta}$, so that $M_{\rm gas}(<r)\propto r^{\alpha_M+\eta_{\rm gas}}$ and
+$\Mstar(<r)\propto r^{\alpha_M+\eta_\star}$. At a fixed cosmology the slope in $\theta$ equals the slope in
+$r$, so
+\begin{equation}
+M_{\rm gas,\Delta}\to a^{5/2}s^{\alpha_M+\eta_{\rm gas}}M_{\rm gas,\Delta},\qquad
+M_{\star,\Delta}\to a^{2}s^{\alpha_M+\eta_\star}M_{\star,\Delta}.
+\end{equation}
+
+\paragraph{Fractions.} Dividing by the total mass,
+\begin{equation}
+\boxed{\;\fgas\to a^{5/2-p_M}\,s^{\eta_{\rm gas}}\,\fgas,\qquad
+\fstar\to a^{2-p_M}\,s^{\eta_\star}\,\fstar\;}
+\end{equation}
+
+\section{The special case of a change of $h$ alone}
+
+With $\Omega_m$, $\Omega_\Lambda$, $w$ fixed, $E(z)=H(z)/H_0$ is unchanged and every distance scales as $c/H_0$:
+\begin{equation}
+a=\frac{h^\old}{h^\new},\qquad
+\frac{\rref^\old}{\rref^\new}=\left(\frac{h^\old}{h^\new}\right)^2=a^2
+\end{equation}
+for both $\rho_c\propto h^2E^2$ and $\rho_m\propto\Omega_{m,0}h^2(1+z)^3$. Eq.~\eqref{eq:s} gives
+\begin{equation}
+s^{3-\alpha_M}=a^{p_M-1}\qquad\Rightarrow\qquad s=1\ \text{exactly when } p_M=1,
+\end{equation}
+independently of $\alpha_M$ and $\eta$: the profile shape drops out. Then
+\begin{equation}
+M_\Delta\propto a\propto h^{-1},\qquad
+\fgas\propto a^{3/2}\propto h^{-3/2},\qquad
+\fstar\propto a\propto h^{-1},
+\end{equation}
+and $M_{\rm gas}\propto h^{-5/2}$, $\Mstar\propto h^{-2}$, $r_\Delta\propto h^{-1}$.
+
+The cancellation has a simple reason: for $p_M=1$ the mean density inside a fixed angle,
+$M/r^3\propto a^{-2}$, scales exactly like the reference density, $\propto h^2$, so the same angle
+still encloses the same overdensity. For $p_M\neq1$ this is not true:
+$s=a^{(p_M-1)/(3-\alpha_M)}$, and the result depends on $\alpha_M$ (Table~\ref{tab:factors}).
+
+\section{Numerical checks}
+\label{sec:checks}
+
+The numbers below come from a short script (flat $\Lambda$CDM, no radiation; distances by direct
+integration) that evaluates Eqs.~\eqref{eq:exact} and \eqref{eq:s}. The fiducial cosmology is
+$(h,\Omega_m)=(0.70,0.30)$; ``Planck18'' is $(0.6766,0.30966)$. Neglecting radiation shifts the
+factors at the $10^{-3}$ level relative to \texttt{astropy}'s \texttt{Planck18}.
+
+\begin{table}[h]
+\centering
+\caption{Local slope of the NFW enclosed mass at $r_{500c}$.}
+\label{tab:alpha}
+\begin{tabular}{ccccc}
+\toprule
+$c_{500}$ & 2 & 3 & 4 & 5\\
+\midrule
+$\alpha_M$ & 1.029 & 0.884 & 0.791 & 0.725\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Factors from Eq.~\eqref{eq:s} with $\alpha_M=0.9$, $\eta_{\rm gas}=0.3$, $\eta_\star=0$, $p_M=1$, $\rref=\rho_c$.}
+\label{tab:factors}
+\begin{tabular}{lcccccc}
+\toprule
+change & $z$ & $a$ & $s$ & $M_\Delta$ & $\fgas$ & $\fstar$\\
+\midrule
+$(0.70,0.30)\to$ Planck18 & 0.1 & 1.0338 & 0.9993 & 1.0332 & 1.0510 & 1.0338\\
+                          & 1.0 & 1.0287 & 0.9951 & 1.0242 & 1.0419 & 1.0287\\
+$\Omega_m\ 0.30\to0.35$   & 0.1 & 0.9963 & 0.9964 & 0.9931 & 0.9934 & 0.9963\\
+                          & 1.0 & 0.9720 & 0.9764 & 0.9513 & 0.9514 & 0.9720\\
+$h\ 0.70\to0.6766$        & any & 1.0346 & 1.0000 & 1.0346 & 1.0523 & 1.0346\\
+\midrule
+\multicolumn{7}{l}{$h$ only, $z=0.3$: \quad $p_M=0.9$: $s=0.99838$, $M=1.0296$;\quad $p_M=1.1$: $s=1.00162$, $M=1.0396$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Power law versus exact NFW.} Solving Eq.~\eqref{eq:exact} with the NFW $\mu(s)$
+for $c_{500}=2$ and 4, at $z=0.1$, 1 and 2, and comparing with Eq.~\eqref{eq:s} using the matching
+$\alpha_M^{\rm NFW}$, the mass factor agrees to better than $2\times10^{-7}$ for
+$(0.70,0.30)\to$ Planck18 at $z=0.1$, to $1\times10^{-5}$ at $z=2$, and to $2.4\times10^{-4}$ for
+the larger change $\Omega_m\,0.30\to0.35$ at $z=2$. Because $|\ln s|\lesssim0.03$, the slopes
+enter only through $\alpha_M\ln s$ and $\eta\ln s$: an error of 0.1 in $\alpha_M$ or $\eta$
+moves the result by at most $\sim0.3\%$ in these cases.
+
+\section{Implementation in BaryCon and remaining limitations}
+\label{sec:caveats}
+\sloppy
+
+\texttt{barycon.conversions.cosmology\_factors} implements the general form of
+Section~\ref{sec:summary} (with $Q$ and $p_{\rm gas}$):
+\begin{itemize}
+\item the total-mass factor $Q$ of Eq.~\eqref{eq:Qcal}, from \texttt{mass.distance\_exponent}
+      ($p_M$, default 1), \texttt{mass.E\_exponent} ($\gamma$, default 0) and
+      \texttt{mass.calibration\_redshift} ($z_c$, default none);
+\item the gas exponent $p_{\rm gas}$ from \texttt{gas.distance\_exponent} (default $5/2$);
+\item the reference density of the entry's overdensity: $\rho_c$ for \texttt{c},
+      $\Omega_m(z)\rho_c$ for \texttt{m}, $\Delta_{\rm vir}(z)\rho_c$ (Bryan \& Norman 1998)
+      for \texttt{vir};
+\item $\alpha_M$ = the NFW slope at $r_\Delta$ for each halo, from the concentration--mass
+      relation (\texttt{nfw\_mass\_slope}); $\eta$ is the slope of the enclosed fraction.
+\end{itemize}
+Choices of $p_M$ by method:
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+total mass from & $p_M$\\
+\midrule
+X-ray hydrostatic, spectroscopic $T$ & 1\\
+hydrostatic, SZ pressure + X-ray density & 1/2\\
+weak lensing (first order in $\Omega_m$) & 1\\
+dynamical ($\sigma^2R$) & 1\\
+scaling relation calibrated on direct masses & 1 (with $z_c$, $\gamma$ if known)\\
+scaling relation with external normalisation & $k\beta$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $p_M\neq1$ a pure change of $h$ moves the aperture: for $p_M=1/2$,
+$M_\Delta\propto a^{1/2}s^{\alpha_M}$ with $s=a^{-1/(2(3-\alpha_M))}$, i.e.\
+$M_\Delta\propto h^{-0.29}$ and $\fgas\propto h^{-1.93}$ for $\alpha_M=0.9$, $\eta_{\rm gas}=0.3$.
+
+Not handled:
+\begin{enumerate}
+\item \textbf{Lensing beyond first order.} $M_{\rm WL}\propto \dA\,(D_s/D_{ls})$; the second
+      factor changes with $\Omega_m$ and $w$ and depends on the source redshift distribution.
+\item \textbf{Stellar masses from SED fits} limited by the age of the Universe, which depends on
+      cosmology (small except at high $z$).
+\item \textbf{Mixed calibration redshifts.} Eq.~\eqref{eq:Qcal} assumes a single calibration
+      redshift.
+\end{enumerate}
+
+\end{document}

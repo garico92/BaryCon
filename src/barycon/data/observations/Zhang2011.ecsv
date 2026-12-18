@@ -16,11 +16,13 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['f_star scales as h^-1 (not h^-3/2 like f_gas)', IMF to be recorded]
-# - changelog: []
+# - caveats: [f_star scales as h^-1 (not h^-3/2 like f_gas), 'stellar masses from the galaxy luminosity function with Kauffmann+03 M/L,
+#       Salpeter IMF; BCG inclusion not stated explicitly; ICL not included']
+# - changelog: ['2026-12-17: checked against arXiv:1109.0390 Sect. 2.2, Tables 1-2 -> complete', '2026-12-17: mass proxy hydrostatic ->
+#       dynamical (velocity dispersion, Sect. 2.2); IMF Salpeter']
 # - {id: Zhang2011}
 # - {reference: "Zhang, Y.-Y., Lagan\xE1, T. F., Pierini, D., et al. 2011, A&A, 535, A78"}
 # - {bibcode: 2011A&A...535A..78Z}
@@ -31,9 +33,11 @@
 # - {data_type: points}
 # - quantities: [f_gas, f_star]
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
-# - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: hydrostatic, proxy_details: XMM-Newton HSE, unit: Msun}
+# - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: dynamical, proxy_details: 'galaxy velocity dispersions (optical
+#       spectroscopy, Biviano+06 method; Sect. 2.2); R500 from M200 assuming NFW. M_500c_from_Mgas is the Lagana+11 M500-Mgas estimate,
+#       given for comparison only', unit: Msun}
 # - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3}
-# - stellar: {imf: null, includes_bcg: true, includes_icl: false}
+# - stellar: {imf: salpeter, includes_bcg: null, includes_icl: false}
 # - redshift: {effective: null, max: 0.0899, min: 0.02}
 # - {table_source: Tables 1-2}
 # schema: astropy-2.0

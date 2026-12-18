@@ -58,5 +58,5 @@ body:
     attributes:
       label: Provenance
       options:
-        - label: "I am an author of this measurement (the entry can be marked verified after your review)"
+        - label: "I am an author of this measurement"
         - label: "Numbers were read off a figure (not tabulated)"

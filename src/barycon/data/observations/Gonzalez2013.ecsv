@@ -19,11 +19,13 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: needs_check}
+# - {status: complete}
 # - contributors: ["G. Aric\xF2", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['IMF not recorded yet: add before IMF homogenisation', stellar mass includes ICL (unlike most other entries)]
-# - changelog: []
+# - caveats: [stellar mass includes ICL (unlike most other entries), 'no IMF: stellar masses use a dynamical M/L, Upsilon_I = 2.65 (Cappellari+06),
+#       between the Chabrier and Salpeter values (Sect. 4.2); to_imf therefore leaves f_star unchanged']
+# - changelog: ['2026-12-17: cosmology and IMF checked against arXiv:1309.3565 (Sect. 1, 4.2, 5.3.4, Appendix)', '2026-12-17: checked
+#       against arXiv:1309.3565 Sect. 1, 4.2, 5.3.4, Tables 6-7 -> complete']
 # - {id: Gonzalez2013}
 # - {reference: 'Gonzalez, A. H., Sivanandam, S., Zabludoff, A. I., Zaritsky, D. 2013, ApJ, 778, 14'}
 # - {bibcode: 2013ApJ...778...14G}
@@ -37,10 +39,13 @@
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: xray_scaling_relation, proxy_details: M500 from the X-ray
 #       temperature in (0.15-0.5) R500 via the Vikhlinin+09 M-T relation (as described by Kravtsov+18), unit: Msun}
-# - cosmology: {H0: 67.15, Ode0: 0.6825, Om0: 0.3175, note: Planck 2013; VERIFY exact values used in Tables 6-7}
+# - cosmology: {H0: 67.11, Ode0: 0.6825, Om0: 0.3175, note: 'values from Tables 6-7 (Appendix), the Planck-cosmology versions of Tables
+#       2-3; the paper cites Planck Collaboration 2013 (arXiv:1303.5076) without quoting numbers (Sect. 5.3.4, Appendix). Planck-only
+#       best fit of Planck 2013 XVI Table 2 assumed: consistent with f_gas(Planck)/f_gas(WMAP7) = 0.094/0.088 for Abell 0122, i.e. h ~
+#       0.672 for f_gas ~ h^-1.5. The fiducial WMAP7 tables use H0=70.2, Om0=0.275 (Sect. 1)'}
 # - stellar: {imf: null, includes_bcg: true, includes_icl: true}
 # - redshift: {effective: null, max: 0.1223, min: 0.0571}
-# - {table_source: 'Tables 6 and 7 (Planck cosmology); redshifts from Simbad/Sanderson+13 (Douspis, Oct 2026)'}
+# - {table_source: 'Tables 6-7 (Appendix, Planck cosmology), arXiv:1309.3565'}
 # - overlaps_with: [Sanderson2013]
 # schema: astropy-2.0
 name z M_500c M_500c_lo M_500c_hi R_500c_Mpc f_gas f_gas_lo f_gas_hi f_star f_star_lo f_star_hi f_b f_b_lo f_b_hi

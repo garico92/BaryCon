@@ -1,0 +1,44 @@
+name: Docs
+# Builds the Sphinx documentation on every pull request (warnings are errors; the HTML is attached
+# to the run as an artifact for preview) and publishes it to GitHub Pages on every push to main.
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[docs]"
+      - name: Build the HTML
+        # strict on pull requests; on main a transient warning (e.g. an unreachable intersphinx
+        # inventory) must not block publishing
+        run: sphinx-build -b html ${{ github.event_name == 'pull_request' && '-W --keep-going' || '' }} docs docs/_build/html
+      - name: Keep the HTML for preview (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with: {name: docs-html, path: docs/_build/html}
+      - name: Package for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with: {path: docs/_build/html}
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -74,10 +74,13 @@ We are aware of public resources which serve related but different purposes. The
 
 Cosmology rescaling is derived at fixed observables. Inside a fixed angle, the total mass
 scales as $d_A$, the gas mass as $d_A^{5/2}$ and the stellar mass as $d_L^2$. The
-overdensity radius is then re-solved for the new $\rho_c(z)$. For a change of $h$ alone this
-reduces exactly to $M\propto h^{-1}$, $f_{\rm gas}\propto h^{-3/2}$ and
-$f_\star\propto h^{-1}$, and it remains accurate when $\Omega_{\rm m}$ changes at high
-redshift.
+overdensity radius is then re-solved for the new reference density (critical, mean or
+virial), with the local slope of a Navarro–Frenk–White profile. The distance exponents of the
+total and gas masses are part of each entry's metadata, because they depend on the method
+(e.g. hydrostatic masses from SZ pressure scale as $d_A^{1/2}$). For masses linear in distance
+and a change of $h$ alone this reduces exactly to $M\propto h^{-1}$,
+$f_{\rm gas}\propto h^{-3/2}$ and $f_\star\propto h^{-1}$, and it remains accurate when
+$\Omega_{\rm m}$ changes at high redshift.
 
 Total masses are converted between overdensities assuming a Navarro–Frenk–White profile [@Navarro1997] with a
 redshift-dependent concentration–mass relation [@Duffy2008, or any relation available in `colossus`]. Fractions are moved between apertures only
@@ -118,7 +121,7 @@ and `apply_hse_bias` applies such a correction with stated profile assumptions.
 
 Baryon fractions are a key ingredient for understanding galaxy groups and clusters and their evolution. As some evidence accumulates for strong feedback that redistributes the gas in groups and clusters [@Schneider2022; @Hadzhiyska2025; @Kovac2025; @Bigwood2025; @Bucko2026; @Siegel2026], observational constraints on how the baryon fractions evolve with mass and redshift become increasingly important. They allow a calibration of our models and thus a correct marginalisation over baryonic effects, paramount to obtain unbiased parameter posteriors in cosmological analyses. In particular, the suppression of the small-scale matter power spectrum is tightly linked to the baryon content of haloes [@vanDaalen2020; @Debackere2020; @vanDaalen2026]. Several models of this suppression, essential for the analysis of upcoming weak-lensing surveys, take the baryon fractions as input or are calibrated on them [@Mead2021; @Arico2021; @Salcido:2023;  @Grandis2024; @Schaye2023]. The same quantities affect the halo mass function used in cluster-count cosmology [@Castro2021], and the thermal Sunyaev–Zel'dovich power spectrum through the gas pressure profiles [@Arico:2024; @Douspis:2026]. Studies of the hydrostatic mass bias and of gas depletion [@Bora:2021; @Wicker:2023; @Kim:2026] rely on the same kind of measurements.
 
-With `BaryCon`, we aim to provide a versatile tool for all these analyses: an easy-to-use and flexible database that is continuously updated as new data become available. Each data release is versioned, so that analyses can cite the exact data they used, and authors are invited to verify their own entries, which are then marked `verified`.  A pre-release of `BaryCon` has already been used to compare new constraints on baryonic feedback with the literature [@Bucko2026].
+With `BaryCon`, we aim to provide a versatile tool for all these analyses: an easy-to-use and flexible database that is continuously updated as new data become available. Each data release is versioned, so that analyses can cite the exact data they used, and each entry is marked `complete` once checked against its paper with nothing missing, or `incomplete`, with the open questions listed; authors are invited to check their own entries.  A pre-release of `BaryCon` has already been used to compare new constraints on baryonic feedback with the literature [@Bucko2026].
 
 # AI usage disclosure
 

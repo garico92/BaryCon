@@ -9,6 +9,7 @@ from .dataset import read_entry
 
 
 def main(argv=None):
+    """Entry point of the ``barycon`` command (``argv`` defaults to ``sys.argv[1:]``)."""
     p = argparse.ArgumentParser(prog="barycon", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="list entries")

@@ -17,7 +17,7 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: needs_check}
+# - {status: complete}
 # - contributors: [M. Douspis, D. Eckert]
 # - {added: '2026-12-01'}
 # - caveats: [individual WL masses are not bias corrected (Akino+22 correct them before fitting); no correction applied here, 'very noisy
@@ -25,9 +25,11 @@
 #       which is unreliable at sigma_M/M ~ 1 (f_gas_lo > f_gas in 110 rows)', 'M_gas is measured within the weak-lensing R500 (Akino+22,
 #       Sect. 2.3, Eq. 3) and divided by M_WL, so f_gas and M have correlated scatter through both the mass and the aperture: do not fit
 #       these points naively, use Akino2022_relation', 'no aperture correction to the true-mass r500 applied here (Akino+22 apply one,
-#       Sect. 3.3 and App. C)', 'data provided by D. Eckert (priv. comm.): permission for public release to be confirmed']
-# - changelog: ['2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026); f_gas and its errors
-#       recomputed from the tabulated masses (changes < 0.3%)']
+#       Sect. 3.3 and App. C)', 'not shown in collection plots (show_in_plots: false): use Akino2022_relation; the points remain available
+#       for fits and tables', 'data provided by D. Eckert (co-author of Akino+22), who agreed to their public release']
+# - changelog: ['2026-12: M_gas_500c (asymmetric errors) and R_500c_kpc added from data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026);
+#       f_gas and its errors recomputed from the tabulated masses (changes < 0.3%)', '2026-12-17: show_in_plots: false (the relation represents
+#       this sample in plots)', '2026-12-17: release agreed by D. Eckert; metadata checked against arXiv:2111.10080 Sect. 1, 2.3 -> complete']
 # - {id: Akino2022_clusters}
 # - {reference: 'Akino, D., Eckert, D., et al. 2022, Publ. Astron. Soc. Japan, 74, 175'}
 # - {bibcode: 2022PASJ...74..175A}
@@ -44,8 +46,10 @@
 # - cosmology: {H0: 70.0, Ode0: 0.72, Om0: 0.28, note: 'Akino+22, Sect. 1'}
 # - redshift: {effective: null, max: 1.033, min: 0.031}
 # - {selection: X-ray in XXL}
-# - {table_source: 'data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026), transcribed by M. Douspis from mgas_r500wl_121020.fits (D. Eckert, priv. comm.)'}
+# - {table_source: 'data/Akino_2022_clusters.dat (git tag raw-tables-dec-2026), transcribed by M. Douspis from mgas_r500wl_121020.fits
+#     (D. Eckert, priv. comm.)'}
 # - overlaps_with: [Akino2022_relation]
+# - {show_in_plots: false}
 # schema: astropy-2.0
 name z R_500c_kpc R_500c_kpc_err M_500c M_500c_lo M_500c_hi M_gas_500c M_gas_500c_lo M_gas_500c_hi f_gas f_gas_lo f_gas_hi
 XLSSC-002 0.771 380.0 250.0 0.13 0.25 0.25 0.05396 0.03306 0.06557 0.415077 0.837756 0.944228
