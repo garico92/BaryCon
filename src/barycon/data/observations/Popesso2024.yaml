@@ -3,19 +3,26 @@ meta:
   extracted: false
   status: incomplete
   contributors:
-  - "G. Aric\xF2"
+  - "G. Aricò"
   - M. Douspis
   added: '2026-11-06'
   caveats:
-  - "published fit has no pivot (M in Msun); propagating the errors as (A\xB1dA)(M)^(B\xB1dB) at M=1 Msun\
-    \ would inflate the band by ~2x at 1e15. Here the fractional normalisation error is ASSUMED to apply\
-    \ at the 1e14 pivot -> ask authors for the covariance"
+  - 'slope: the published 0.39 (Eq. 4) is given with only two decimals. With the published A = 2.23e-7 (M in Msun)
+    held fixed, the best-fit curve of Fig. 8 (upper panel; Y_gas = f_gas/0.154), digitised, is reproduced by slope
+    0.3883 (0.4 px rms). We report that slope and norm = A (1e14)^0.3883 = 0.0609 at the 1e14 pivot (-5.3% with
+    respect to 0.0643, obtained with the rounded slope)'
+  - 'errors: Eq. 4 has no pivot (M in Msun). The quoted dA/A = 8.1% cannot be a marginal error at M = 1 Msun (with
+    dB = 0.02 and data at 1e12.5-1e15 Msun that would need >~ 0.6 in ln A), so it is the normalisation error within
+    the data range; it is applied at the 1e14 pivot (exact pivot unknown). Covariance and unrounded A, B to be
+    requested from the authors'
   - mass range M500 ~ 5e12 (Sect. 4.2) to the CHEX-MATE upper edge 9e14 (Sect. 2.2-2.3); z < 0.2 (abstract,
     Sect. 2.3), arXiv:2411.16555v2
   changelog:
   - cosmology and relations checked against arXiv:2411.16555v2 2026-10-31
   - '2026-12-17: mass and redshift ranges from arXiv:2411.16555v2 (M500 ~ 5e12 (Sect. 4.2) to the CHEX-MATE
-    upper edge 9e14 (Sect. 2.2-2.3)); A-B covariance requested from the authors'
+    upper edge 9e14 (Sect. 2.2-2.3)); A-B covariance to be requested'
+  - '2026-12-21: slope refitted to the digitised best-fit curve of Fig. 8 with the published A fixed (0.39 -> 0.3883);
+    norm at the 1e14 pivot 0.0643 -> 0.0609; error caveat clarified'
   id: Popesso2024
   reference: Popesso, P., Biviano, A., Marini, I., et al., A&A, doi:10.1051/0004-6361/202453256 (arXiv:2411.16555,
     2024)
@@ -49,14 +56,14 @@ meta:
     min: 0.0
     max: 0.2
     effective: 0.1
-  table_source: Eqs. 4-5
+  table_source: Eq. 4 (A, errors); slope from the best-fit curve of Fig. 8 (digitised) with A fixed, compatible within rounding with the reported value
 components:
 - quantity: f_gas
   label: r500c
-  norm: 0.06431390251972334
-  norm_err_lo: 0.005191256705627893
-  norm_err_hi: 0.005191256705627893
-  slope: 0.39
+  norm: 0.060884
+  norm_err_lo: 0.004914
+  norm_err_hi: 0.004914
+  slope: 0.3883
   slope_err_lo: 0.02
   slope_err_hi: 0.02
   pivot_mass: 100000000000000.0
