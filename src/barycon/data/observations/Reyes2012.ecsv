@@ -14,7 +14,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['columns are percentiles (2.5,16,50,84,97.5) of log(M200c/M*), not errors on M* and f_star', 'binned in stellar mass: mass
 #       and fraction errors are fully anti-correlated', 'single central galaxies: the cluster BCG+satellite aperture model does not apply',

@@ -12,7 +12,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['f_gas is NOT measured: it is a mean fit to Vikhlinin+06, Arnaud+07 and Sun+09 (already in this collection) -> excluded
 #       by default from f_gas analyses', 'Salpeter IMF: multiply by ~0.63 for Chabrier (use .to_imf())', 'M500 from the WL-calibrated

@@ -20,7 +20,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [stellar mass includes ICL (unlike most other entries), 'no IMF: stellar masses use a dynamical M/L, Upsilon_I = 2.65 (Cappellari+06),
 #       between the Chabrier and Salpeter values (Sect. 4.2); to_imf therefore leaves f_star unchanged']

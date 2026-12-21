@@ -15,7 +15,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [uses posterior ('M_post') masses; consider M_WL for an independent mass, 'M_gas is measured within r500,WL (Sect. 2.3) and
 #       divided by M_post: the gas aperture follows the weak-lensing mass, not the posterior one', 'M_500c is the posterior mass M_post

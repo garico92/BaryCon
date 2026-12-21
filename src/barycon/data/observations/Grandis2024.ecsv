@@ -23,7 +23,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['one point per survey at its pivot mass (physical Msun in the source cosmology); slope_* = B - 1, the local logarithmic
 #       slope of the fraction', 'eFEDS pivot: 1.4e14 h^-1 Msun in Chiu+22 (Sect. 5.1), i.e. 2.0e14 Msun for h = 0.7; z_piv = 0.35', 'WtG

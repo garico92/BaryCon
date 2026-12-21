@@ -14,7 +14,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['columns from Table 11 of arXiv:1211.4626: r_Delta [arcsec], Mgas [1e13 Msun], Mtot [1e14 Msun], f_gas, for the Vikhlinin-profile
 #       model (rows ''Vikh'')', redshifts from Table 1; 35 clusters (the 10 non-Abell ones added on 2026-12-17)]

@@ -19,7 +19,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [fraction errors propagated assuming independent errors (they are correlated), 'f_gas and f_star computed from M_ICM, M_star
 #       and M500 of Table 2 (the paper tabulates masses, not fractions); satellites integrated down to 1e10 Msun; no ICL (Sect. 3.3)',

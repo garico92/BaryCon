@@ -11,6 +11,7 @@ Conventions
 from __future__ import annotations
 
 import copy
+import re
 import warnings
 from pathlib import Path
 from typing import Callable, Optional
@@ -23,6 +24,23 @@ from astropy.table import Table
 from . import conversions as cv
 from .cosmology import cosmology_to_dict, get_cosmology
 from .schema import select_mask, validate_component, validate_meta
+
+# YAML escapes (\xF2, \u221D, ...) that astropy's ECSV writer uses for non-ASCII metadata
+_YAML_ESCAPE = re.compile(r"(?<!\\)\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})")
+
+
+def _unescape_ecsv_header(path) -> None:
+    """Rewrite the YAML escapes of non-ASCII characters in an ECSV header as UTF-8 ("Aric\\xF2" -> "Aricò").
+
+    Control characters (below U+00A0) stay escaped; the data lines are not touched."""
+    def sub(m):
+        c = chr(int(m.group(1)[1:], 16))
+        return c if ord(c) >= 0xA0 else m.group(0)
+
+    p = Path(path)
+    lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+    p.write_text("".join(_YAML_ESCAPE.sub(sub, ln) if ln.startswith("#") else ln for ln in lines), encoding="utf-8")
+
 
 __all__ = ["Entry", "Dataset", "Relation", "read_entry"]
 
@@ -162,7 +180,7 @@ class Dataset(Entry):
 
         Columns with a mass unit (e.g. ``1e14 solMass``) are converted to plain floats in Msun.
         With ``validate=True`` the metadata are checked against :data:`barycon.schema.SCHEMA`."""
-        t = Table.read(path, format="ascii.ecsv")
+        t = Table.read(path, format="ascii.ecsv", encoding="utf-8")
         meta = dict(t.meta)
         t.meta = {}
         # any column with a mass unit is converted to plain floats in Msun
@@ -186,6 +204,7 @@ class Dataset(Entry):
                 t[c].unit = u.Unit("1e14 solMass")
         t.meta = self.meta
         t.write(path, format="ascii.ecsv", overwrite=True)
+        _unescape_ecsv_header(path)
 
     def __len__(self):
         return len(self.table)
@@ -471,7 +490,7 @@ class Relation(Entry):
     @classmethod
     def from_yaml(cls, path, validate=True) -> "Relation":
         """Read a ``.yaml`` relation entry (top-level keys ``meta`` and ``components``)."""
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             d = yaml.safe_load(fh)
         return cls(d["components"], d["meta"], Path(path), validate)
 
@@ -480,8 +499,9 @@ class Relation(Entry):
         validate_meta(self.meta)
         for c in self.components:
             validate_component(c)
-        with open(path, "w") as fh:
-            yaml.safe_dump({"meta": self.meta, "components": self.components}, fh, sort_keys=False)
+        with open(path, "w", encoding="utf-8") as fh:
+            yaml.safe_dump({"meta": self.meta, "components": self.components}, fh, sort_keys=False,
+                           allow_unicode=True)
 
     def components_for(self, quantity):
         """List of the components (dicts) that describe ``quantity``."""

@@ -13,11 +13,11 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [arXiv in 2008; the id uses the 2009 journal year, tier-2 values (asterisks in Table 3) are extrapolated beyond the data]
 # - changelog: ['2026-12-17: checked against arXiv:0805.2320 Sect. 1, Tables 1 and 3 -> complete', '2026-12-17: A2550 f_gas,500 checked
-#       by eye against Table 3 (G. Arico)']
+#       by eye against Table 3 (G. Aricò)']
 # - {id: Sun2009}
 # - {reference: 'Sun, M., Voit, G. M., Donahue, M., et al. 2009, ApJ, 693, 1142'}
 # - {bibcode: 2009ApJ...693.1142S}

@@ -13,7 +13,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
 # - changelog: ['2026-12-17: checked against arXiv:1212.1613 Sect. 1, 2.2, Table 3 -> complete']

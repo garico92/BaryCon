@@ -174,7 +174,7 @@ class Collection:
 
     def bibtex(self) -> str:
         """BibTeX entries for every entry in the collection."""
-        bib = (data_dir() / "references.bib").read_text()
+        bib = (data_dir() / "references.bib").read_text(encoding="utf-8")
         blocks = {}
         for blk in bib.split("\n@")[0:]:
             blk = blk if blk.startswith("@") else "@" + blk

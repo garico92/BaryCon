@@ -16,7 +16,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
 # - changelog: [h = 0.71 as stated in the paper (h = 0.72 would shift M by 1.4% and f_gas by 2.1%), '2026-12-17: checked against ApJ 640,

@@ -14,7 +14,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: [arXiv in 2022; the id uses the 2023 journal year]
 # - changelog: ['2026-12-17: checked against arXiv:2204.12823 Sect. 1, 2.1, Table A.1 -> complete', '2026-12-17: Planck names added from

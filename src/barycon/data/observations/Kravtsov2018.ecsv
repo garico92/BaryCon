@@ -20,7 +20,7 @@
 # - {kind: observation}
 # - {extracted: false}
 # - {status: complete}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['M500 is the 2nd numeric column (11.96 for A2142), consistent with R500 and z to <7%. The 4th column (15.60) is not M500:
 #       it is most likely M_gas,500 in 1e13 Msun (f_gas ~0.08-0.13); using it as M500 biases f_star by -18%..+30% depending on mass.',
