@@ -193,10 +193,22 @@ def test_to_table(col):
 
 
 # --------------------------------------------------------------- relations
-def test_popesso_matches_published_formula(col):
+def test_write_keeps_non_ascii_as_utf8(col, tmp_path):
+    # astropy and PyYAML escape non-ASCII metadata ("Aric\\xF2"); the writers store it as UTF-8
+    col["Sun2009"].write(tmp_path / "x.ecsv")
+    txt = (tmp_path / "x.ecsv").read_text(encoding="utf-8")
+    assert "G. Aricò" in txt and "\\xF2" not in txt
+    col["Popesso2024"].write(tmp_path / "p.yaml")
+    assert "G. Aricò" in (tmp_path / "p.yaml").read_text(encoding="utf-8")
+
+
+def test_popesso_matches_digitised_fit(col):
     r = col["Popesso2024"]
-    M = np.array([1e13, 3e14])
-    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.39)
+    M = np.array([1e13, 1e14, 3e14])
+    # published A of Eq. 4 with the slope refitted to the best-fit curve of Fig. 8 (0.39 is rounded)
+    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.3883, rtol=1e-4)
+    # within the rounding of the published slope, f_gas = 2.23e-7 M^0.39 (5.6% higher at 1e14)
+    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.39, rtol=0.07)
     lo, mid, hi = r.evaluate(np.array([1e15]), "f_gas", n_samples=4000)
     assert (hi - lo)[0] / mid[0] < 0.3  # error band anchored at the 1e14 pivot, not at M = 1 Msun
 

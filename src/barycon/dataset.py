@@ -39,7 +39,8 @@ def _unescape_ecsv_header(path) -> None:
 
     p = Path(path)
     lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
-    p.write_text("".join(_YAML_ESCAPE.sub(sub, ln) if ln.startswith("#") else ln for ln in lines), encoding="utf-8")
+    text = "".join(_YAML_ESCAPE.sub(sub, ln) if ln.startswith("#") else ln for ln in lines)
+    p.write_text(text, encoding="utf-8")
 
 
 __all__ = ["Entry", "Dataset", "Relation", "read_entry"]
