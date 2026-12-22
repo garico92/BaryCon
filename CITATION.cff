@@ -12,7 +12,7 @@ authors:
     orcid: "https://orcid.org/0000-0003-4203-3954"
     affiliation: "Université Paris-Saclay, CNRS, Institut d'Astrophysique Spatiale"
 version: "0.1.1"
-date-released: "2026-12-17"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/garico92/BaryCon"
 keywords: [cosmology, galaxy clusters, gas fraction, stellar fraction, baryonic feedback]
