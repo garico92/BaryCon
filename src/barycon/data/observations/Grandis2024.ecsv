@@ -4,6 +4,8 @@
 # - {name: name, datatype: string}
 # - {name: mass_proxy, datatype: string}
 # - {name: mass_proxy_details, datatype: string}
+# - {name: H0, datatype: float64}
+# - {name: Om0, datatype: float64}
 # - {name: M_500c, unit: 1e+14 solMass, datatype: float64}
 # - {name: f_gas, datatype: float64}
 # - {name: f_gas_lo, datatype: float64}
@@ -20,13 +22,19 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: needs_check}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - {status: complete}
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
-# - caveats: ['each survey row was derived under its own cosmology: check whether Grandis+24 homogenised', duplicates information in Chiu2018
-#       and Akino2022_relation -> do not fit jointly, one point per survey at the pivot mass; slope_* columns give the local logarithmic
-#       slope, WtG row has no error and no slope, IMF to be recorded]
-# - changelog: []
+# - caveats: ['one point per survey at its pivot mass (physical Msun in the source cosmology); slope_* = B - 1, the local logarithmic
+#       slope of the fraction', 'eFEDS pivot: 1.4e14 h^-1 Msun in Chiu+22 (Sect. 5.1), i.e. 2.0e14 Msun for h = 0.7; z_piv = 0.35', 'WtG
+#       (Mantz+16): f_gas(r500) h70^gamma_g = 0.125 +- 0.005 at 1e15 Msun (Table 3); its slope is not used (implausibly tight errors,
+#       Grandis+24 Sect. 2.1)', 'masses in Msun/h (as BCMs need, Grandis+24 Sect. 3.3) are independent of h only for the mass: the fractions
+#       still scale as h^-3/2 (gas) and h^-1 (stars), and Omega_m enters through d_A(z) and rho_c(z)', 'duplicates other entries: SPT
+#       = Chiu2018, HSC-XXL = Akino2022_relation, WtG overlaps Mantz2022, eFEDS overlaps Popesso2024 and Bulbul2024 (same field and telescope):
+#       do not fit jointly', 'IMF: Chabrier for both stellar rows (Chiu+18 Sect. 3.3.1, Akino+22 Sect. 2.2)']
+# - changelog: ['2026-12-17: cosmology (Sect. 1), homogenisation (Sect. 3.3) and IMF checked against arXiv:2309.02920', '2026-12-17: rebuilt
+#       from Sect. 2.1 (full precision, WtG error 0.005, stellar slope error 0.13 for SPT), per-row cosmology columns H0/Om0 from the
+#       source papers, overlaps completed -> complete']
 # - {id: Grandis2024}
 # - {reference: 'Grandis, S., et al. 2024, MNRAS (compilation in their Table 1), arXiv:2309.02920'}
 # - {bibcode: null}
@@ -40,14 +48,16 @@
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
 # - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: mixed, proxy_details: 'differs per survey: see the mass_proxy
 #       column', unit: Msun}
-# - cosmology: {H0: 67.0, Ode0: 0.7, Om0: 0.3, note: 'VERIFY: h=0.67 assumed for all rows'}
-# - stellar: {imf: null, includes_bcg: true, includes_icl: false}
+# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: 'rows keep the cosmology of their source paper, given in the H0/Om0 columns (they
+#       take precedence): SPT Chiu+18 (68, 0.304), eFEDS Chiu+22 (70, 0.3), HSC-XXL Akino+22 (70, 0.28), WtG Mantz+16 (70, 0.3). Grandis+24
+#       do not re-homogenise them (Sect. 3.3)'}
+# - stellar: {imf: chabrier, includes_bcg: true, includes_icl: false}
 # - redshift: {effective: 0.3, max: 1.3, min: 0.0}
-# - {table_source: Table 1}
-# - overlaps_with: [Chiu2018, Akino2022_relation, Mantz2022]
+# - {table_source: 'Sect. 2.1 (full precision; Table 1 rounds the values, e.g. WtG 0.125 +- 0.005 -> 0.12 +- 0.00)'}
+# - overlaps_with: [Chiu2018, Akino2022_relation, Akino2022_clusters, Mantz2022, Popesso2024, Popesso2024_200c, Bulbul2024]
 # schema: astropy-2.0
-name mass_proxy mass_proxy_details M_500c f_gas f_gas_lo f_gas_hi f_star f_star_lo f_star_hi slope_f_gas slope_f_gas_lo slope_f_gas_hi slope_f_star slope_f_star_lo slope_f_star_hi
-SPT sz_scaling_relation "SPT SZ (Chiu+18)" 4.8 0.12 0.01 0.01 0.008 0.001 0.001 0.33 0.09 0.09 -0.2 0.12 0.12
-eFEDS xray_scaling_relation "count-rate-mass relation, WL calibrated" 2.0 0.05 0.01 0.01 nan nan nan 0.19 0.11 0.11 nan nan nan
-HSCXXL weak_lensing "HSC weak lensing (Akino+22)" 1.0 0.08 0.01 0.01 0.021 0.003 0.003 0.23 0.12 0.12 -0.2 0.11 0.11
-WtG weak_lensing "Weighing the Giants weak lensing" 10.0 0.12 nan nan nan nan nan nan nan nan nan nan nan
+name mass_proxy mass_proxy_details H0 Om0 M_500c f_gas f_gas_lo f_gas_hi f_star f_star_lo f_star_hi slope_f_gas slope_f_gas_lo slope_f_gas_hi slope_f_star slope_f_star_lo slope_f_star_hi
+SPT sz_scaling_relation "SPT SZ (Chiu+18)" 68.0 0.304 4.8 0.119 0.013 0.013 0.0083 0.0006 0.0006 0.33 0.09 0.09 -0.2 0.13 0.13
+eFEDS xray_scaling_relation "count-rate-mass relation, WL calibrated" 70.0 0.3 2.0 0.054 0.0065 0.0065 nan nan nan 0.19 0.11 0.11 nan nan nan
+HSCXXL weak_lensing "HSC weak lensing (Akino+22)" 70.0 0.28 1.0 0.075 0.008 0.008 0.0212 0.0028 0.0028 0.23 0.12 0.12 -0.2 0.11 0.11
+WtG weak_lensing "Weighing the Giants weak lensing" 70.0 0.3 10.0 0.125 0.005 0.005 nan nan nan nan nan nan nan nan nan

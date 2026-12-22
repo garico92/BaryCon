@@ -3,6 +3,15 @@ on:
   push: {branches: [main]}
   pull_request:
 jobs:
+  lint:
+    # style and unused imports; settings in .flake8 (line length 110, as black)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install "flake8>=6"
+      - run: flake8 src tests tools examples docs/conf.py docs/_ext
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -17,7 +26,7 @@ jobs:
       - run: pytest -q --cov=barycon
   figures:
     runs-on: ubuntu-latest
-    needs: test
+    needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -8,7 +8,7 @@
 - [ ] IMF / ICL recorded (stellar entries)
 - [ ] `derived_quantities`, `overlaps_with`, `caveats` considered
 - [ ] BibTeX added to `src/barycon/data/references.bib`
-- [ ] I am an author of the measurement (→ can be `verified`) / I am not
+- [ ] I am an author of the measurement / I am not
 
 ## For code PRs
 - [ ] conversions return new objects and append to `.history`

@@ -10,3 +10,7 @@ dist/
 paper/paper.pdf
 paper/jats/
 docs/site/
+
+# documentation build
+docs/_build/
+docs/generated/

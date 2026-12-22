@@ -6,7 +6,8 @@ import barycon as bc
 
 
 def test_symmetric_matches_quadrature():
-    Mg, dMg, M, dM = np.array([1e13, 3e13]), np.array([1e12, 6e12]), np.array([1e14, 2e14]), np.array([2e13, 2e13])
+    Mg, dMg = np.array([1e13, 3e13]), np.array([1e12, 6e12])
+    M, dM = np.array([1e14, 2e14]), np.array([2e13, 2e13])
     f, lo, hi = bc.fraction_errors(Mg, dMg, M, dM)
     expected = (Mg / M) * np.sqrt((dMg / Mg) ** 2 + (dM / M) ** 2)
     assert np.allclose(f, Mg / M)

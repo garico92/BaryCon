@@ -12,11 +12,11 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - {status: complete}
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: []
-# - changelog: []
+# - changelog: ['2026-12-17: checked against arXiv:1212.1613 Sect. 1, 2.2, Table 3 -> complete']
 # - {id: Sanderson2013}
 # - {reference: 'Sanderson, A. J. R., O''Sullivan, E., Ponman, T. J., et al. 2013, MNRAS, 429, 3288'}
 # - {bibcode: 2013MNRAS.429.3288S}
@@ -27,10 +27,11 @@
 # - {data_type: points}
 # - quantities: [f_gas]
 # - aperture: {delta: 500c, r_inner: null, r_outer: 1.0, region: sphere}
-# - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: hydrostatic, proxy_details: XMM-Newton HSE, unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: VERIFY}
+# - mass: {column: M_500c, definition: 500c, distance_exponent: 1.0, proxy: hydrostatic, proxy_details: XMM-Newton hydrostatic masses
+#       from the Ascasibar & Diego (2008) polytropic model (Sect. 2.2), unit: Msun}
+# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: Sect. 1}
 # - redshift: {effective: null, max: 0.1088, min: 0.0571}
-# - {table_source: 'Table 4; redshifts from Table 1 / Simbad (Douspis, Oct 2026)'}
+# - {table_source: Table 3 (derived quantities); redshifts from Table 1 / Simbad}
 # - overlaps_with: [Gonzalez2013]
 # schema: astropy-2.0
 name z M_500c M_500c_lo M_500c_hi f_gas f_gas_lo f_gas_hi

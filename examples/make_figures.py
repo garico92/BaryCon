@@ -9,10 +9,9 @@ The two paper figures (gas and stellar fractions at r500c) are written once, to
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from astropy.cosmology import Planck18
 
 import barycon as bc
 
@@ -21,16 +20,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 PAPER = Path(__file__).resolve().parents[1] / "paper"
 plt.rcParams.update({"font.size": 11, "axes.labelsize": 12, "xtick.top": True, "ytick.right": True})
 
-from astropy.cosmology import Planck18
 FB = Planck18.Ob0 / (Planck18.Om0 - Planck18.Onu0)  # baryons / cold matter
 
 col = bc.load()
 
-# Paper figures: full text width of the JOSS template (~13.6 cm) and 10 pt text, so that
-# labels, ticks and legends print at the size of the body text.
 TEXTWIDTH = 5.36  # inches
-# Plain matplotlib look (style "default", so a local matplotlibrc does not leak in), axis labels a
-# bit larger than the rest, and ticks on all four sides.
 PAPER_RC = {"font.size": 10, "axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10,
             "legend.fontsize": 10, "legend.title_fontsize": 10, "mathtext.fontset": "dejavusans",
             "font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"], "text.usetex": False,

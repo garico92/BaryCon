@@ -5,53 +5,129 @@ how big the effect usually is:
 
 | # | Convention | Typical size of the effect | Handled by |
 |---|------------|----------------------------|------------|
-| 1 | **Mass proxy**: hydrostatic vs. lensing vs. scaling relation | HSE bias b = 0.2 shifts M500 by **+37%** and f_gas by **−17%** | `apply_hse_bias(b)`, `filter(mass_proxy=…)` |
-| 2 | **Overdensity / aperture**: r2500c, r500c, r200c, r200m, shells | M200c/M500c = 1.38–1.63; f_gas(<r200)/f_gas(<r500) = 1.13 (η=0.3) to 1.5 (η=1) | `to_delta(…, eta_gas=…, f_bcg=…)` |
+| 1 | **Mass proxy**: hydrostatic vs. lensing vs. scaling relation | hydrostatic bias $b=0.2$ shifts $M_{500}$ by **+37%** and $f_{\rm gas}$ by **−17%** | `apply_hse_bias(b)`, `filter(mass_proxy=…)` |
+| 2 | **Overdensity / aperture**: $r_{2500c}$, $r_{500c}$, $r_{200c}$, $r_{200m}$, shells | $M_{200c}/M_{500c}=1.38$–$1.63$; $f_{\rm gas}(<r_{200})/f_{\rm gas}(<r_{500}) = 1.13$ ($\eta=0.3$) to 1.5 ($\eta=1$) | `to_delta(…, eta_gas=…, f_bcg=…)` |
 | 3 | **Stellar IMF** | Salpeter → Chabrier: **×0.63** | `to_imf("chabrier")` |
-| 4 | **Assumed cosmology** (mostly h) | h 0.70 → 0.677: M ×1.03, f_gas ×1.05, f_star ×1.03 | `to_cosmology("Planck18")` |
-| 5 | **Content**: ICL included? satellites mass-limited? | up to ×1.5 on f_star in groups | metadata only (`stellar.includes_icl`) |
+| 4 | **Assumed cosmology** (mostly $h$) | $h$ 0.70 → 0.677: $M\times1.03$, $f_{\rm gas}\times1.05$, $f_\star\times1.03$ | `to_cosmology("Planck18")` |
+| 5 | **Content**: ICL included? satellites mass-limited? | up to ×1.5 on $f_\star$ in groups | metadata only (`stellar.includes_icl`) |
 
 The rule in BaryCon is **no silent homogenisation**. Every conversion returns a new object
-and appends a line to `.history`. The model-dependent conversions (2 and 1) have **no
+and appends a line to `.history`. The model-dependent conversions (1 and 2) have **no
 default** for their key astrophysical parameter.
 
 ## 1. Cosmology at fixed observables
 
-The observables are fluxes and surface brightness inside a fixed angle θ. At fixed redshift,
-changing cosmology rescales the distances by a ≡ d_A^new/d_A^old (d_L scales the same way):
+The full derivation, with numerical checks, is in {doc}`notes/cosmology_rescaling`
+(also as a {download}`PDF <notes/cosmology_rescaling.pdf>`). Here is the summary.
 
-* hydrostatic mass M(<θ) ∝ d_A, and to first order the same holds for lensing and scaling-relation masses (exponent `mass.distance_exponent`, default 1);
-* gas mass M_gas(<θ) ∝ d_A^{5/2} (emission measure ∝ n² V);
-* stellar mass M★(<θ) ∝ d_L² (luminosity).
+The observables are fluxes, surface brightnesses, temperatures and shears inside a fixed angle
+$\theta$. At fixed redshift, changing cosmology rescales the distances by
 
-The overdensity radius must then be re-solved, because ρ_c(z) ∝ H(z)² also changes. With local
-slopes M(<r) ∝ r^{α_M} (≈0.9 at r500 for NFW) and f(<r) ∝ r^η, the aperture ratio s = θ_new/θ_old
-satisfies
+$$
+a \equiv \frac{d_A^{\rm new}(z)}{d_A^{\rm old}(z)} = \frac{d_L^{\rm new}(z)}{d_L^{\rm old}(z)} .
+$$
 
-    s^(3−α_M) = a^(p_M−3) · ρ_c^old(z) / ρ_c^new(z)
+Inside a fixed angle,
+
+$$
+M(<\theta) \to Q\,M,\qquad
+M_{\rm gas}(<\theta) \to a^{p_{\rm gas}}\,M_{\rm gas},\qquad
+M_\star(<\theta) \to a^{2}\,M_\star ,
+$$
+
+with $Q = a^{p_M}\,(E^{\rm new}/E^{\rm old})^{\gamma}$ for the total mass. The exponents depend on how
+each quantity was measured, and are stored in the metadata:
+
+| quantity | method | exponent | metadata |
+|---|---|---|---|
+| $M$ | X-ray hydrostatic, spectroscopic $T$ ($M\propto r\,kT$) | $p_M=1$ | `mass.distance_exponent` (default 1) |
+| $M$ | hydrostatic from SZ pressure + X-ray density ($P_e\propto d_A^{-1}$, $n_e\propto d_A^{-1/2}$) | $p_M=1/2$ | `mass.distance_exponent: 0.5` |
+| $M$ | weak lensing ($M\propto D_l D_s/D_{ls}$; exact in $h$, first order in $\Omega_{\rm m}$) | $p_M=1$ | default |
+| $M$ | dynamical ($\sigma^2 R$) | $p_M=1$ | default |
+| $M$ | scaling relation $M\propto(\mathcal{O}\,d_A^k)^\beta E(z)^\gamma$, normalisation held fixed | $p_M=k\beta$ ($\approx1.4$ for $M$–$Y_X$, 0 for $M$–$T_X$) | `distance_exponent`, `E_exponent` |
+| $M$ | same relation, calibrated on direct masses at $z_c$ that move with the cosmology | $Q=a^{p_M}a_c^{1-p_M}(R/R_c)^\gamma$, $R=E^{\rm new}/E^{\rm old}$; $Q=a$ at $z=z_c$ | add `mass.calibration_redshift` |
+| $M_{\rm gas}$ | X-ray emission measure ($n\propto d_A^{-1/2}$) | $p_{\rm gas}=5/2$ | `gas.distance_exponent` (default 2.5) |
+| $M_{\rm gas}$ | SZ pressure / X-ray temperature ($n_e\propto d_A^{-1}$) | $p_{\rm gas}=2$ | `gas.distance_exponent: 2.0` |
+| $M_\star$ | luminosity × $M/L$ | 2 | – |
+
+A scaling relation whose normalisation was calibrated against direct masses in the authors'
+cosmology moves like a direct mass when the calibration is moved too: for a pure change of $h$,
+or at the calibration redshift, $Q=a$ exactly. This is why the default `distance_exponent: 1`
+is kept for the scaling-relation entries; set `calibration_redshift` and `E_exponent` when the
+paper gives them, or `distance_exponent:` $k\beta$ when the normalisation is external (e.g. from
+simulations).
+
+The overdensity radius must then be re-solved, because the threshold $\Delta\,\rho_{\rm ref}(z)$ also
+changes: $\rho_{\rm ref}=\rho_c\propto H^2(z)$ for `c` definitions,
+$\rho_{\rm ref}=\Omega_{\rm m}(z)\rho_c\propto\Omega_{\rm m,0}h^2(1+z)^3$ for `m` definitions, and
+$\Delta_{\rm vir}(z)\rho_c$ (Bryan & Norman 1998) for `vir`. With local slopes
+$M(<r)\propto r^{\alpha_M}$ and $f(<r)\propto r^{\eta}$ at $r_\Delta$, the aperture ratio
+$s=\theta_\Delta^{\rm new}/\theta_\Delta^{\rm old}$ satisfies
+
+$$
+s^{\,3-\alpha_M} = Q\,a^{-3}\,\frac{\Delta\rho_{\rm ref}^{\rm old}(z)}{\Delta\rho_{\rm ref}^{\rm new}(z)} ,
+$$
 
 so that
 
-    M_Δ → a^{p_M} s^{α_M} M_Δ ,   f_gas → a^{5/2−p_M} s^{η_gas} f_gas ,   f★ → a^{2−p_M} s^{η★} f★ .
+$$
+M_\Delta \to Q\,s^{\alpha_M} M_\Delta ,\qquad
+f_{\rm gas} \to a^{p_{\rm gas}}\,Q^{-1}\,s^{\eta_{\rm gas}}\,f_{\rm gas} ,\qquad
+f_\star \to a^{2}\,Q^{-1}\,s^{\eta_\star}\,f_\star .
+$$
 
-For a change of h alone, s = 1 exactly, and the familiar scalings come out:
-**M ∝ h⁻¹, f_gas ∝ h^{−3/2}, f★ ∝ h⁻¹**. 
+* $\alpha_M$ is, by default, the NFW slope at $r_\Delta$ for each halo,
+  $\alpha_M = x^2/[(1+x)^2\,m(x)]$ with $m(x)=\ln(1+x)-x/(1+x)$ and $x=r_\Delta/r_s$ from the
+  concentration–mass relation (`cm_model`, Duffy+08 by default; `conversions.nfw_mass_slope`).
+  At $r_{500c}$ it runs from 0.87 ($10^{13}\,M_\odot$) to 1.02 ($10^{15}\,M_\odot$) at $z=0.1$, and it is
+  $\approx1.3$ at $r_{2500c}$, so a single value (the former default 0.9) was wrong at $r_{2500c}$.
+  Pass `alpha_M=` (number or callable of the mass) to override.
+* $\eta$ is the slope of the *enclosed* fraction $f(<r)$, not of the local density ratio
+  (defaults $\eta_{\rm gas}=0.3$, $\eta_\star=0$).
 
-Size of the effect (from `cosmology_factors`):
+Because $|\ln s|\lesssim0.03$ for realistic changes, the slopes enter only through $\alpha_M\ln s$
+and $\eta\ln s$; the power law agrees with an exact NFW solution to better than $3\times10^{-4}$ in mass.
 
-| change | z | mass | f_gas | f★ |
-|---|---|---|---|---|
-| (70, 0.3) → Planck18 | 0.1 | 1.033 | 1.051 | 1.034 |
-| (70, 0.3) → Planck18 | 1.0 | 1.023 | 1.040 | 1.028 |
-| Ω_m 0.30 → 0.35 | 0.1 | 0.993 | 0.993 | 0.996 |
-| Ω_m 0.30 → 0.35 | 1.0 | 0.951 | 0.951 | 0.972 |
+For a change of $h$ alone, $\rho_{\rm ref}\propto h^2$ for every definition and $E(z)$ does not
+change, so $s^{3-\alpha_M}=a^{p_M-1}$: **$s=1$ exactly only when $p_M=1$**, and then the familiar
+scalings come out for any profile:
 
-Ω_m matters only for high-z samples (SPT, eRASS1, Mantz+22), but the code handles it anyway.
+$$
+M\propto h^{-1},\qquad f_{\rm gas}\propto h^{-3/2},\qquad f_\star\propto h^{-1}.
+$$
 
-**Units of the x-axis.** Masses are stored in physical M☉ for the authors' cosmology. With
-`h_units=True` they are multiplied by the *target* h. That is valid only *after*
-`to_cosmology`. Multiplying each paper's mass by its own h is
-equivalent for pure-h differences but is not the same operation.
+For $p_M=1/2$ (SZ + X-ray hydrostatic masses) one gets instead $M\propto h^{-0.29}$ and
+$f_{\rm gas}\propto h^{-1.93}$ ($\alpha_M=0.9$, $\eta_{\rm gas}=0.3$).
+
+Size of the effect (from `cosmology_factors`, $M_{500c}=10^{14}\,M_\odot$, NFW $\alpha_M$):
+
+| change | $z$ | $\alpha_M$ | $M$ | $f_{\rm gas}$ | $f_\star$ |
+|---|---|---|---|---|---|
+| $(h,\Omega_{\rm m})=(0.70, 0.30)$ → Planck18 | 0.1 | 0.94 | 1.033 | 1.051 | 1.034 |
+| $(h,\Omega_{\rm m})=(0.70, 0.30)$ → Planck18 | 1.0 | 1.05 | 1.021 | 1.040 | 1.028 |
+| $\Omega_{\rm m}$ 0.30 → 0.35 | 0.1 | 0.94 | 0.993 | 0.993 | 0.996 |
+| $\Omega_{\rm m}$ 0.30 → 0.35 | 1.0 | 1.05 | 0.946 | 0.951 | 0.972 |
+
+$\Omega_{\rm m}$ matters only for high-$z$ samples (SPT, eRASS1, Mantz+22), but the code handles it
+anyway. For a $200m$ aperture the $\Omega_{\rm m}$ 0.30 → 0.35 mass factor at $z=1$ is 0.936, against
+0.952 for $200c$: the reference density matters.
+
+Not handled: the change of $D_s/D_{ls}$ in lensing masses when $\Omega_{\rm m}$ or $w$ change
+(sub-percent at low lens redshift), and SED stellar masses limited by the age of the Universe.
+
+**Compilations.** When the rows of an entry come from papers with different cosmologies
+(Grandis2024), the table carries `H0` and `Om0` columns and each row is converted from its own
+cosmology.
+
+**Masses in $M_\odot/h$.** Quoting a mass in $h^{-1}M_\odot$ removes its dependence on $h$ only when
+$p_M=1$, and never its dependence on $\Omega_{\rm m}$ (through $d_A(z)$ and $\rho_{\rm ref}(z)$). Fractions
+are not made $h$-independent by quoting masses in $h^{-1}M_\odot$: $f_{\rm gas}\propto h^{-3/2}$ and
+$f_\star\propto h^{-1}$ remain.
+
+**Units of the x-axis.** Masses are stored in physical $M_\odot$ for the authors' cosmology. With
+`h_units=True` they are multiplied by the *current* $h$. That is meaningful only *after*
+`to_cosmology`. Multiplying each paper's mass by its own $h$ is equivalent for pure-$h$
+differences but is not the same operation.
 
 ## 2. Overdensity definitions and apertures
 
@@ -60,79 +136,73 @@ equivalent for pure-h differences but is not the same operation.
 gives concentrations they can be passed with `c=`. The conversion depends on redshift and
 mass:
 
-| M500c [M☉] | z = 0 | z = 1 |
+| $M_{500c}$ [$M_\odot$] | $M_{200c}/M_{500c}$ at $z=0$ | at $z=1$ |
 |---|---|---|
-| 1e13 | M200c/M500c = 1.38 | 1.48 |
-| 1e14 | 1.44 | 1.55 |
-| 1e15 | 1.50 | 1.63 |
+| $10^{13}$ | 1.38 | 1.48 |
+| $10^{14}$ | 1.44 | 1.55 |
+| $10^{15}$ | 1.50 | 1.63 |
 
 **Fractions** cannot be converted with the total-mass profile alone:
 
-* **Gas** is less concentrated than dark matter, so f_gas(<r) rises with r. BaryCon assumes a
-  local power law f_gas ∝ r^η, and **η must be given explicitly**. X-COP-like massive clusters
-  have η ≈ 0.2–0.4 between r500 and r200. The r500 and r200 fits of Popesso+24 imply η ≈ 0.7
-  at 1e15 M☉ and ≈ 1 at 1e14 M☉, because groups have very extended gas. Over r500 → r200 this
-  gives a factor of 1.13 (η = 0.3) to 1.5 (η = 1). `eta_gas` also accepts a callable η(M).
+* **Gas** is less concentrated than dark matter, so $f_{\rm gas}(<r)$ rises with $r$. BaryCon assumes a
+  local power law $f_{\rm gas}\propto r^{\eta}$, and **$\eta$ must be given explicitly**. X-COP-like
+  massive clusters have $\eta\approx0.2$–0.4 between $r_{500}$ and $r_{200}$. The $r_{500}$ and $r_{200}$
+  fits of Popesso+24 imply $\eta\approx0.7$ at $10^{15}\,M_\odot$ and $\approx1$ at $10^{14}\,M_\odot$,
+  because groups have very extended gas. Over $r_{500}\to r_{200}$ this gives a factor of 1.13
+  ($\eta=0.3$) to 1.5 ($\eta=1$). `eta_gas` also accepts a callable $\eta(M)$.
 * **Stars**: the BCG and its ICL are fully enclosed in both apertures, and satellites trace the
-  total mass. Then f★,to = f★,from [f_BCG M_from/M_to + (1 − f_BCG)]. `fbcg_akino22(M)` gives
-  f_BCG = 0.41, 0.17 and 0.07 at 1e13, 1e14 and 1e15 M☉, so f★(<r200)/f★(<r500) = 0.89, 0.95
-  and 0.98.
-* **Shells** (e.g. Mantz+22, 0.8–1.2 r2500c) are never converted.
+  total mass. Then
+
+  $$
+  f_{\star,\rm to} = f_{\star,\rm from}\left[f_{\rm BCG}\,\frac{M_{\rm from}}{M_{\rm to}} + (1-f_{\rm BCG})\right].
+  $$
+
+  `fbcg_akino22(M)` gives $f_{\rm BCG}=0.41$, 0.17 and 0.07 at $10^{13}$, $10^{14}$ and $10^{15}\,M_\odot$,
+  so $f_\star(<r_{200})/f_\star(<r_{500})=0.89$, 0.95 and 0.98.
+* **Shells** (e.g. Mantz+22, $0.8$–$1.2\,r_{2500c}$) are never converted. A shell gives the *local*
+  fraction $M_{\rm gas}(r_1<r<r_2)/M(r_1<r<r_2)$, not the enclosed $f(<r)$ that the formulas above
+  rescale. Turning it into $f(<r_{500c})$ would need the gas and total profiles inside $r_1$, core
+  included, which is what a shell is chosen to avoid: Mantz+22 exclude the core because its gas
+  fraction scatters and depends on the cluster's dynamical state, and the narrow shell is nearly
+  model-independent. Converting would bring back the profile assumptions the measurement avoids, so
+  shells keep their aperture (`Dataset.to_delta` refuses them, `Collection.to_delta` skips them with a
+  warning) and are compared only with shells. Their mass column ($M_{2500c}$) is a sphere mass and is
+  converted like any other.
 
 ## 3. Mass proxy
 
 | proxy (`mass.proxy`) | entries | note |
 |---|---|---|
-| `hydrostatic` | Arnaud07, Vikhlinin06, Sun09, Ettori10, Zhang11, Landry13, Sanderson13, Mantz22, Wicker23 | biased low by (1 − b), b ≈ 0.1–0.3 |
-| `weak_lensing` | Reyes12, Mulroy19, Akino22 (_relation, _clusters) | Mulroy uses posterior masses; Akino2022_clusters uses individual, not bias-corrected masses |
-| `xray_scaling_relation` | Giodini09, Bulbul24, Kravtsov18 (Y_X), Gonzalez13 (T_X) | Giodini and Bulbul WL-calibrated; Y_X/T_X calibrated on HSE masses |
-| `sz_scaling_relation` | Chiu18 | de Haan+16 ξ–M relation |
-| `dynamical` | Khalil26 (to be confirmed) | σ_v-based? |
-| `mixed` | Grandis24, Popesso24 | per-sample |
+| `hydrostatic` | Arnaud07, Vikhlinin06, Sun09, Ettori10, Landry13, Sanderson13, Mantz22, Wicker23 | biased low by $(1-b)$, $b\approx0.1$–0.3 |
+| `weak_lensing` | Reyes12, Mulroy19, Akino22 (`_relation`, `_clusters`) | Mulroy uses posterior masses; Akino2022_clusters uses individual, not bias-corrected masses |
+| `xray_scaling_relation` | Giodini09, Bulbul24, Kravtsov18 ($Y_X$), Gonzalez13 ($T_X$) | Giodini and Bulbul WL-calibrated; $Y_X$/$T_X$ calibrated on hydrostatic masses |
+| `sz_scaling_relation` | Chiu18 | de Haan+16 $\xi$–$M$ relation |
+| `dynamical` | Zhang11, Khalil26 | galaxy velocity dispersions (Zhang+11, Biviano+06 method); 2MRS group dynamical masses (Khalil+26) |
+| `mixed` | Grandis24 (per row), Popesso24 | per-sample |
 
-`apply_hse_bias(b)` moves both the mass *and the aperture*. For b = 0.2: M500 ×1.37,
-r500 ×1.11, f_gas ×0.83, f★ ×0.80 (η_gas = 0.3).
+`apply_hse_bias(b)` moves both the mass *and the aperture*. For $b=0.2$: $M_{500}\times1.37$,
+$r_{500}\times1.11$, $f_{\rm gas}\times0.83$, $f_\star\times0.80$ ($\eta_{\rm gas}=0.3$).
 
 **Correlated errors.** For hydrostatic and scaling-relation masses the aperture is defined by
-the same mass, so the errors on M and f are correlated. Plotting them as independent bars
+the same mass, so the errors on $M$ and $f$ are correlated. Plotting them as independent bars
 overstates the scatter. Fitting code should use the long-format table and model the
 correlation.
 
 ## 4. IMF and stellar content
 
 `IMF_TO_CHABRIER` uses Madau & Dickinson (2014): Salpeter ×0.63, Kroupa ×0.94, and
-"diet Salpeter" ×0.90. Giodini+09 uses Salpeter, so its stellar fractions drop by 37%. Several
-entries do not yet record their IMF (`needs_check`).
+"diet Salpeter" ×0.90. Recorded IMFs: Chabrier (Chiu18, Kravtsov18, Akino22, Grandis24), Salpeter
+(Giodini09, Zhang11), Kroupa (Reyes12). Gonzalez13 uses a dynamical mass-to-light ratio,
+$\Upsilon_I=2.65$, between Chabrier and Salpeter, and is left unchanged by `to_imf`.
 
 ICL: Gonzalez+13 and Kravtsov+18 include it; Chiu+18, Giodini+09 and Zhang+11 do not. Chiu+18
-also integrates satellites only down to 1e10 M☉. These differences explain part of the factor
-of ~2 offset between SPT and the low-z samples in `paper/stellar_fractions_500c.png`.
+also integrates satellites only down to $10^{10}\,M_\odot$. These differences explain part of the
+factor of $\sim2$ offset between SPT and the low-$z$ samples in the stellar-fraction figure.
 
-## 5. Per-entry assumptions (first release)
+## 5. Per-entry assumptions
 
-| id | H0 | Ω_m | Δ | aperture | proxy | IMF | z | status |
-|---|---|---|---|---|---|---|---|---|
-| Arnaud2007 | 70 | 0.3 | 500c | sphere | HSE | – | 0.03–0.16 | unverified |
-| Vikhlinin2006 | 71 | 0.3 | 500c, 2500c | sphere | HSE | – | 0.01–0.23 | unverified |
-| Sun2009 | 73 | 0.24 | 500c | sphere | HSE | – | ≤0.12 | unverified |
-| Giodini2009 | 72 | 0.258 | 500c | sphere | WL-cal. L_X | Salpeter | 0–1 | unverified (f_gas derived) |
-| Ettori2010 | 70 | 0.3 | 500c | sphere | HSE | – | 0.09–0.31 | unverified |
-| Zhang2011 | 70 | 0.3 | 500c | sphere | HSE | ? | 0.02–0.09 | unverified |
-| Reyes2012 | 70? | 0.3? | 200c | sphere | WL | ? | ~0.1 | needs_check |
-| Gonzalez2013 | 67.15? | 0.3175? | 500c | sphere | T_X SR | ? | 0.06–0.12 | needs_check |
-| Landry2013 | 70? | 0.3? | 500c, 2500c | sphere | HSE | – | 0.15–0.3 | needs_check |
-| Sanderson2013 | 70? | 0.3? | 500c, 2500c | sphere | HSE | – | ~0.1 | unverified |
-| Chiu2018 | 68 | 0.304 | 500c | sphere | SZ SR | Chabrier | 0.28–1.29 | unverified |
-| Kravtsov2018 | 70 | 0.27 | 500c | sphere | Y_X SR | Chabrier | 0.02–0.09 | needs_check |
-| Mulroy2019 | 70 | 0.3 | 500c | sphere | WL | – | 0.15–0.31 | unverified |
-| Akino2022_relation | 70 | 0.28 | 500c | sphere | WL | ? | 0.03–1.03 | needs_check |
-| Akino2022_clusters | 70 | 0.28 | 500c (r500 from WL) | sphere | WL (indiv.) | – | 0.03–1.03 | needs_check |
-| Mantz2022 | 70 | 0.3 | 2500c | shell 0.8–1.2 | HSE | – | 0–1.2 | unverified |
-| Wicker2023 | 70? | 0.3? | 500c | sphere | HSE | – | 0.06–0.55 | unverified |
-| Bulbul2024 | 70? | 0.3? | 500c | sphere | WL-cal. SR | – | 0–1.3 | needs_check |
-| Grandis2024 | per survey | | 500c | sphere | per row (SZ, WL-cal., WL) | ? | – | needs_check |
-| Popesso2024 | 67.74 | 0.3089 | 500c, 200c | sphere | mixed | – | ≲0.2 | needs_check |
-| Khalil2026 | 70? | 0.3? | 500c, 200c | sphere | dynamical? | – | 0.01–0.03 | needs_check |
+Generated from the metadata at every build (click an id for its page). The cosmology is the one
+assumed by the authors.
 
-`?` = to be checked against the paper
-(tracked as GitHub issues labelled `verify-metadata`).
+```{include} generated/assumptions_table.md
+```

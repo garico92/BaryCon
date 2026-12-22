@@ -11,6 +11,7 @@ Conventions
 from __future__ import annotations
 
 import copy
+import re
 import warnings
 from pathlib import Path
 from typing import Callable, Optional
@@ -22,12 +23,41 @@ from astropy.table import Table
 
 from . import conversions as cv
 from .cosmology import cosmology_to_dict, get_cosmology
-from .schema import validate_meta
+from .schema import select_mask, validate_component, validate_meta
+
+# YAML escapes (\xF2, \u221D, ...) that astropy's ECSV writer uses for non-ASCII metadata
+_YAML_ESCAPE = re.compile(r"(?<!\\)\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})")
+
+
+def _unescape_ecsv_header(path) -> None:
+    """Rewrite the YAML escapes of non-ASCII characters in an ECSV header as UTF-8 ("Aric\\xF2" -> "Aricò").
+
+    Control characters (below U+00A0) stay escaped; the data lines are not touched."""
+    def sub(m):
+        c = chr(int(m.group(1)[1:], 16))
+        return c if ord(c) >= 0xA0 else m.group(0)
+
+    p = Path(path)
+    lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+    text = "".join(_YAML_ESCAPE.sub(sub, ln) if ln.startswith("#") else ln for ln in lines)
+    p.write_text(text, encoding="utf-8")
+
 
 __all__ = ["Entry", "Dataset", "Relation", "read_entry"]
 
 _FRACTION_FACTOR_KEY = {"f_gas": "f_gas", "f_star": "f_star", "f_bcg": "f_star",
                         "f_sat": "f_star", "f_icl": "f_star", "f_b": None, "f_cold": None}
+
+
+def _cosmology_kwargs(entry, kw):
+    """Fill the cosmology-conversion keywords from the entry metadata (explicit ``kw`` win)."""
+    ms = entry.meta["mass"]
+    kw.setdefault("delta", entry.delta)
+    kw.setdefault("mass_distance_exponent", ms.get("distance_exponent", 1.0))
+    kw.setdefault("mass_E_exponent", ms.get("E_exponent", 0.0))
+    kw.setdefault("mass_calibration_redshift", ms.get("calibration_redshift"))
+    kw.setdefault("gas_distance_exponent", (entry.meta.get("gas") or {}).get("distance_exponent", 2.5))
+    return kw
 
 
 class Entry:
@@ -43,30 +73,37 @@ class Entry:
     # ---- convenient accessors ------------------------------------------
     @property
     def id(self) -> str:
+        """Entry identifier, ``FirstAuthorYEAR[_suffix]``; equals the file name."""
         return self.meta["id"]
 
     @property
     def cosmology(self):
+        """Astropy cosmology currently assumed by the entry (the authors' one until :meth:`to_cosmology`)."""
         return get_cosmology(self.meta["cosmology"])
 
     @property
     def delta(self) -> str:
+        """Overdensity definition of the total mass, e.g. ``'500c'``."""
         return self.meta["mass"]["definition"]
 
     @property
     def aperture(self) -> dict:
+        """The aperture metadata (``delta``, ``region`` = sphere/shell/cylinder, ``r_inner``, ``r_outer``)."""
         return self.meta["aperture"]
 
     @property
     def quantities(self) -> list:
+        """Measured quantities, e.g. ``['f_gas', 'f_star']``."""
         return list(self.meta["quantities"])
 
     @property
     def mass_proxy(self) -> str:
+        """How the total mass was obtained (``meta['mass']['proxy']``)."""
         return self.meta["mass"]["proxy"]
 
     @property
     def z_eff(self) -> float:
+        """Effective redshift (``redshift.effective``, else the middle of the range; 0.1 if unknown)."""
         r = self.meta["redshift"]
         if r.get("effective") is not None:
             return float(r["effective"])
@@ -77,6 +114,7 @@ class Entry:
 
     @property
     def label(self) -> str:
+        """Display label (the id)."""
         return self.meta.get("label") or self.id
 
     def cite(self) -> str:
@@ -90,6 +128,7 @@ class Entry:
         return s
 
     def info(self) -> str:
+        """Multi-line, human-readable summary of the metadata, caveats and conversion history."""
         m = self.meta
         cz = m["cosmology"]
         lines = [
@@ -138,7 +177,11 @@ class Dataset(Entry):
 
     @classmethod
     def from_ecsv(cls, path, validate=True) -> "Dataset":
-        t = Table.read(path, format="ascii.ecsv")
+        """Read an ``.ecsv`` entry.
+
+        Columns with a mass unit (e.g. ``1e14 solMass``) are converted to plain floats in Msun.
+        With ``validate=True`` the metadata are checked against :data:`barycon.schema.SCHEMA`."""
+        t = Table.read(path, format="ascii.ecsv", encoding="utf-8")
         meta = dict(t.meta)
         t.meta = {}
         # any column with a mass unit is converted to plain floats in Msun
@@ -150,6 +193,11 @@ class Dataset(Entry):
         return cls(t, meta, Path(path), validate)
 
     def write(self, path) -> None:
+        """Write the entry to ``path`` as ECSV (``M_*`` columns stored in units of 1e14 Msun).
+
+        The metadata are validated first, so an invalid file is never written.
+        """
+        validate_meta(self.meta)
         t = self.table.copy()
         for c in t.colnames:
             if c.startswith("M_") and t[c].dtype.kind == "f":
@@ -157,6 +205,7 @@ class Dataset(Entry):
                 t[c].unit = u.Unit("1e14 solMass")
         t.meta = self.meta
         t.write(path, format="ascii.ecsv", overwrite=True)
+        _unescape_ecsv_header(path)
 
     def __len__(self):
         return len(self.table)
@@ -168,21 +217,64 @@ class Dataset(Entry):
         return np.full(len(self.table), np.nan)
 
     def redshifts(self) -> np.ndarray:
+        """Per-row redshifts; rows (or entries) without ``z`` get :attr:`z_eff`."""
         z = self._col("z")
         if np.all(np.isnan(z)):
             z = np.full(len(self.table), self.z_eff)
         return np.where(np.isnan(z), self.z_eff, z)
 
+    def select(self, expression: str, note: str = "") -> "Dataset":
+        """Keep the rows that satisfy ``expression``, e.g. ``"(pcont < 0.3) & (z > 0.1)"``.
+
+        Column names, numbers, comparisons, ``&``, ``|``, ``~`` and parentheses are allowed
+        (see :func:`barycon.schema.select_mask`). Returns a new Dataset; the cut is logged.
+        """
+        mask = select_mask(self.table, expression)
+        new = self._copy()
+        new.table = new.table[mask]
+        new.history.append(f"cut '{expression}': {int(mask.sum())} of {len(mask)} rows kept"
+                           + (f" ({note})" if note else ""))
+        return new
+
+    def row_cosmologies(self) -> list:
+        """Groups of rows that share a cosmology, as ``[(mask, cosmology spec), ...]``.
+
+        Compilations whose rows were derived under different cosmologies carry ``H0``
+        and ``Om0`` columns (``Ode0`` optional), which take precedence over
+        ``meta['cosmology']``; otherwise there is one group with every row.
+        """
+        n = len(self.table)
+        if not {"H0", "Om0"} <= set(self.table.colnames):
+            return [(np.ones(n, bool), self.meta["cosmology"])]
+        H, Om, Ode = self._col("H0"), self._col("Om0"), self._col("Ode0")
+        keys = [(round(h, 4), round(o, 5), None if not np.isfinite(d) else round(d, 5))
+                for h, o, d in zip(H, Om, Ode)]
+        groups = []
+        for key in dict.fromkeys(keys):
+            mask = np.array([k == key for k in keys])
+            groups.append((mask, {"H0": key[0], "Om0": key[1], "Ode0": key[2]}))
+        return groups
+
+    def _row_h(self) -> np.ndarray:
+        h = np.empty(len(self.table))
+        for mask, cz in self.row_cosmologies():
+            h[mask] = get_cosmology(cz).h
+        return h
+
     def get(self, quantity: str, h_units: bool = False) -> dict:
         """Arrays for plotting/fitting.
 
         Returns a dict with ``M, M_lo, M_hi, f, f_lo, f_hi, z`` (``M`` in Msun,
-        or Msun/h of the *current* cosmology if ``h_units``).
+        or Msun/h of the *current* cosmology if ``h_units``). Optional keys, when the
+        table has the matching column: ``slope``/``slope_lo``/``slope_hi``
+        (``slope_<quantity>``), ``proxy``/``proxy_details`` (``mass_proxy``) and
+        ``limit`` (``<quantity>_limit``: ``"upper"``, ``"lower"`` or ``""`` for a
+        measurement; for a limit, ``f`` is the limit value).
         """
         if quantity not in self.quantities:
             raise KeyError(f"{self.id} has no {quantity}; available: {self.quantities}")
         mc = self.meta["mass"]["column"]
-        h = self.cosmology.h if h_units else 1.0
+        h = self._row_h() if h_units else 1.0
         out = {
             "M": self._col(mc) * h,
             "M_lo": self._col(mc + "_lo") * h,
@@ -201,6 +293,9 @@ class Dataset(Entry):
         for key, col in (("proxy", "mass_proxy"), ("proxy_details", "mass_proxy_details")):
             if col in self.table.colnames:
                 out[key] = np.asarray(self.table[col]).astype(str)
+        if quantity + "_limit" in self.table.colnames:
+            flags = np.char.lower(np.char.strip(np.asarray(self.table[quantity + "_limit"]).astype(str)))
+            out["limit"] = np.where(np.isin(flags, ("upper", "lower")), flags, "")
         good = np.isfinite(out["M"]) & np.isfinite(out["f"]) & (out["M"] > 0)
         return {k: v[good] for k, v in out.items()}
 
@@ -214,11 +309,26 @@ class Dataset(Entry):
         """Rescale masses and fractions to ``target`` cosmology.
 
         Keyword arguments are forwarded to :func:`barycon.conversions.cosmology_factors`.
-        The mass-distance exponent defaults to the value in metadata (1 if absent).
+        Defaults come from the metadata: the overdensity ``mass.definition`` (which sets
+        the reference density), ``mass.distance_exponent`` (1), ``mass.E_exponent`` (0),
+        ``mass.calibration_redshift`` (none) and ``gas.distance_exponent`` (5/2). The
+        slope of the mass profile is the NFW one at each halo's mass unless ``alpha_M``
+        is given. Rows with their own ``H0``/``Om0`` columns are converted from their own
+        cosmology (see :meth:`row_cosmologies`).
         """
         new = self._copy()
-        kw.setdefault("mass_distance_exponent", self.meta["mass"].get("distance_exponent", 1.0))
-        fac = cv.cosmology_factors(self.redshifts(), self.cosmology, target, **kw)
+        kw = _cosmology_kwargs(self, kw)
+        kw.setdefault("mass", self._col(self.meta["mass"]["column"]))
+        groups = self.row_cosmologies()
+        if len(groups) == 1:
+            fac = cv.cosmology_factors(self.redshifts(), groups[0][1], target, **kw)
+        else:
+            z, masses, fac = self.redshifts(), np.asarray(kw.pop("mass"), float), {}
+            for mask, cz in groups:
+                part = cv.cosmology_factors(z[mask], cz, target, mass=masses[mask], **kw)
+                for k, v in part.items():
+                    fac.setdefault(k, np.full(len(z), np.nan))[mask] = np.broadcast_to(v, (mask.sum(),))
+            kw["mass"] = masses
         new._scale(self.meta["mass"]["column"], fac["mass"])
         for q in self.quantities:
             key = _FRACTION_FACTOR_KEY.get(q)
@@ -234,10 +344,21 @@ class Dataset(Entry):
                 warnings.warn(f"{self.id}: f_b not rescaled (components unknown)")
         old = self.meta["cosmology"]
         new._set_cosmology(target)
+        if len(groups) > 1:
+            for c in ("H0", "Om0", "Ode0"):
+                if c in new.table.colnames:
+                    new.table[c] = np.full(len(new.table), new.meta["cosmology"][c])
+            old = {"H0": "per row", "Om0": "per row"}
         new.history.append(
             f"cosmology H0={old['H0']},Om0={old['Om0']} -> H0={new.meta['cosmology']['H0']:.2f},"
-            f"Om0={new.meta['cosmology']['Om0']:.4f}; median mass factor {np.median(fac['mass']):.4f}, "
-            f"f_gas factor {np.median(fac['f_gas']):.4f}, f_star factor {np.median(fac['f_star']):.4f}"
+            f"Om0={new.meta['cosmology']['Om0']:.4f} ({kw['delta']}, p_M={kw['mass_distance_exponent']}"
+            + (f", gamma={kw['mass_E_exponent']}" if kw["mass_E_exponent"] else "")
+            + (f", z_cal={kw['mass_calibration_redshift']}"
+               if kw["mass_calibration_redshift"] is not None else "")
+            + (f", p_gas={kw['gas_distance_exponent']}" if kw["gas_distance_exponent"] != 2.5 else "")
+            + f", median alpha_M {np.nanmedian(fac['alpha_M']):.2f}); median mass factor "
+            f"{np.nanmedian(fac['mass']):.4f}, f_gas factor {np.nanmedian(fac['f_gas']):.4f}, "
+            f"f_star factor {np.nanmedian(fac['f_star']):.4f}"
         )
         return new
 
@@ -263,9 +384,11 @@ class Dataset(Entry):
         mc = self.meta["mass"]["column"]
         M = self._col(mc)
         z = self.redshifts()
-        Mt, rr = cv.convert_mass_definition(
-            M, z, self.delta, delta_to, self.cosmology, cm_model=cm_model, return_radius_ratio=True
-        )
+        Mt, rr = np.full_like(M, np.nan), np.full_like(M, np.nan)
+        for mask, cz in self.row_cosmologies():
+            Mt[mask], rr[mask] = cv.convert_mass_definition(
+                M[mask], z[mask], self.delta, delta_to, cz, cm_model=cm_model, return_radius_ratio=True
+            )
         mfac = Mt / M
         new_col = "M_" + delta_to
         for suf in ("", "_lo", "_hi"):
@@ -278,7 +401,8 @@ class Dataset(Entry):
             for q in self.quantities:
                 if q == "f_gas" and eta_gas is not None:
                     ff = cv.convert_gas_fraction_aperture(1.0, rr, eta_gas, M) * np.ones_like(M)
-                    notes.append(f"f_gas aperture via r^eta (eta={eta_gas if not callable(eta_gas) else 'callable'})")
+                    eta_txt = "callable" if callable(eta_gas) else eta_gas
+                    notes.append(f"f_gas aperture via r^eta (eta={eta_txt})")
                 elif q in ("f_star", "f_bcg", "f_sat", "f_icl") and f_bcg is not None:
                     ff = cv.convert_stellar_fraction_aperture(1.0, M, Mt, f_bcg) * np.ones_like(M)
                     notes.append(f"{q} aperture via BCG+satellites model")
@@ -306,6 +430,10 @@ class Dataset(Entry):
         return new
 
     def to_imf(self, imf_to="chabrier") -> "Dataset":
+        """Convert stellar fractions (``f_star``, ``f_bcg``, ``f_sat``, ``f_icl``) to another IMF.
+
+        Factors from :data:`barycon.conversions.IMF_TO_CHABRIER`. Returns a new Dataset (an unchanged
+        copy if the entry does not record its IMF) and logs the conversion in ``history``."""
         imf = (self.meta.get("stellar") or {}).get("imf")
         if imf is None:
             return self._copy()
@@ -335,6 +463,7 @@ class Dataset(Entry):
 
     # ---- plotting -------------------------------------------------------
     def plot(self, quantity, ax=None, h_units=True, errorbars=True, **kw):
+        """Plot ``quantity`` against mass; see :func:`barycon.plotting.plot_points`. Returns the axes."""
         from .plotting import plot_points
         return plot_points(self, quantity, ax=ax, h_units=h_units, errorbars=errorbars, **kw)
 
@@ -352,21 +481,31 @@ class Relation(Entry):
 
     def __init__(self, components: list, meta: dict, path=None, validate=True):
         super().__init__(meta, path, validate)
+        if validate:
+            for c in components:
+                validate_component(c)
         self.components = components
         # chain of transformations: each maps output mass -> (input mass, {q: multiplier})
         self._chain: list[Callable] = []
 
     @classmethod
     def from_yaml(cls, path, validate=True) -> "Relation":
-        with open(path) as fh:
+        """Read a ``.yaml`` relation entry (top-level keys ``meta`` and ``components``)."""
+        with open(path, encoding="utf-8") as fh:
             d = yaml.safe_load(fh)
         return cls(d["components"], d["meta"], Path(path), validate)
 
     def write(self, path) -> None:
-        with open(path, "w") as fh:
-            yaml.safe_dump({"meta": self.meta, "components": self.components}, fh, sort_keys=False)
+        """Write the relation to ``path`` as YAML (metadata and components are validated first)."""
+        validate_meta(self.meta)
+        for c in self.components:
+            validate_component(c)
+        with open(path, "w", encoding="utf-8") as fh:
+            yaml.safe_dump({"meta": self.meta, "components": self.components}, fh, sort_keys=False,
+                           allow_unicode=True)
 
     def components_for(self, quantity):
+        """List of the components (dicts) that describe ``quantity``."""
         return [c for c in self.components if c["quantity"] == quantity]
 
     def _native(self, M, quantity):
@@ -415,23 +554,37 @@ class Relation(Entry):
 
     # ---- transformations ------------------------------------------------
     def to_cosmology(self, target="Planck18", **kw) -> "Relation":
-        new = self._copy()
-        kw.setdefault("mass_distance_exponent", self.meta["mass"].get("distance_exponent", 1.0))
-        fac = {k: float(np.asarray(v)[0]) for k, v in
-               cv.cosmology_factors(self.z_eff, self.cosmology, target, **kw).items()}
+        """Move the relation to the ``target`` cosmology, at its effective redshift :attr:`z_eff`.
 
-        def T(M, fac=fac):
-            return M / fac["mass"], {q: fac[k] for q, k in _FRACTION_FACTOR_KEY.items() if k}
+        Returns a new Relation; the conversion is applied when the relation is evaluated.
+        Same metadata defaults as :meth:`Dataset.to_cosmology`; the NFW slope of the mass
+        profile is evaluated at each mass of the grid."""
+        new = self._copy()
+        kw = _cosmology_kwargs(self, kw)
+        z, c_from = self.z_eff, self.cosmology
+        lo, hi = (float(v) for v in self.components[0]["mass_range"])
+        pivot = kw.get("mass", np.sqrt(lo * hi))
+        fac = {k: float(np.asarray(v)[0]) for k, v in
+               cv.cosmology_factors(z, c_from, target, **dict(kw, mass=pivot)).items()}
+
+        def T(M, kw=kw):
+            f = cv.cosmology_factors(z, c_from, target, **dict(kw, mass=kw.get("mass", M)))
+            return M / f["mass"], {q: f[k] for q, k in _FRACTION_FACTOR_KEY.items() if k}
 
         new._chain.append(T)
         old = self.meta["cosmology"]
         new._set_cosmology(target)
         new.history.append(
-            f"cosmology H0={old['H0']} -> {new.meta['cosmology']['H0']:.2f} at z_eff={self.z_eff:.2f}: "
+            f"cosmology H0={old['H0']} -> {new.meta['cosmology']['H0']:.2f} at z_eff={self.z_eff:.2f} "
+            f"({kw['delta']}, p_M={kw['mass_distance_exponent']}, alpha_M {fac['alpha_M']:.2f} at "
+            f"{np.asarray(pivot).ravel()[0]:.2e} Msun): "
             f"mass x{fac['mass']:.4f}, f_gas x{fac['f_gas']:.4f}, f_star x{fac['f_star']:.4f}")
         return new
 
     def to_delta(self, delta_to, *, cm_model="duffy08", eta_gas=None, f_bcg=None, masses_only=False):
+        """Move the relation to another overdensity definition (at :attr:`z_eff`).
+
+        Same arguments and rules as :meth:`Dataset.to_delta`: fractions need ``eta_gas`` and/or ``f_bcg``."""
         new = self._copy()
         delta_from, cosmo, z = self.delta, self.cosmology, self.z_eff
 
@@ -463,6 +616,7 @@ class Relation(Entry):
         return new
 
     def to_imf(self, imf_to="chabrier"):
+        """Convert the stellar components to another IMF; returns a new Relation."""
         imf = (self.meta.get("stellar") or {}).get("imf")
         new = self._copy()
         if imf is None:
@@ -474,6 +628,7 @@ class Relation(Entry):
         return new
 
     def plot(self, quantity, ax=None, h_units=True, **kw):
+        """Plot the median and 68% band; see :func:`barycon.plotting.plot_relation`. Returns the axes."""
         from .plotting import plot_relation
         return plot_relation(self, quantity, ax=ax, h_units=h_units, **kw)
 

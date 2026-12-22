@@ -14,11 +14,11 @@
 # meta: !!omap
 # - {kind: observation}
 # - {extracted: false}
-# - {status: unverified}
-# - contributors: ["G. Aric\xF2", M. Douspis]
+# - {status: complete}
+# - contributors: ["G. Aricò", M. Douspis]
 # - {added: '2026-11-06'}
 # - caveats: ['shell measurement: NOT comparable with f_gas(<r500c); never convert with to_delta()', relaxed-cluster selection]
-# - changelog: []
+# - changelog: ['2026-12-17: checked against arXiv:2111.09343 Sect. 2.1, Table 1 -> complete']
 # - {id: Mantz2022}
 # - {reference: 'Mantz, A. B., Morris, R. G., Allen, S. W., et al. 2022, MNRAS, 510, 131'}
 # - {bibcode: 2022MNRAS.510..131M}
@@ -31,7 +31,7 @@
 # - quantities: [f_gas]
 # - aperture: {delta: 2500c, r_inner: 0.8, r_outer: 1.2, region: shell}
 # - mass: {column: M_2500c, definition: 2500c, distance_exponent: 1.0, proxy: hydrostatic, proxy_details: Chandra HSE, unit: Msun}
-# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: "reference cosmology; f_gas \u221D d_A^{3/2}"}
+# - cosmology: {H0: 70.0, Ode0: 0.7, Om0: 0.3, note: "reference cosmology; f_gas ∝ d_A^{3/2}"}
 # - redshift: {effective: null, max: 1.2, min: 0.0}
 # - {table_source: Table 1}
 # schema: astropy-2.0

@@ -9,7 +9,7 @@ from typing import Iterable, Optional
 import numpy as np
 from astropy.table import Table, vstack
 
-from .dataset import Dataset, Relation, read_entry
+from .dataset import Dataset, read_entry
 
 __all__ = ["Collection", "load", "data_dir"]
 
@@ -40,6 +40,7 @@ class Collection:
 
     @property
     def ids(self):
+        """Entry ids, in order."""
         return list(self._entries)
 
     def __repr__(self):
@@ -132,12 +133,18 @@ class Collection:
         return Collection(out)
 
     def to_cosmology(self, target="Planck18", **kw) -> "Collection":
+        """Apply ``to_cosmology`` to every entry; entries that fail are skipped with a warning."""
         return self._apply("to_cosmology", target, **kw)
 
     def to_delta(self, delta_to, **kw) -> "Collection":
+        """Apply ``to_delta`` to every entry (keywords as in :meth:`barycon.Dataset.to_delta`).
+
+        Entries that cannot be converted (e.g. shells) are skipped with a warning.
+        """
         return self._apply("to_delta", delta_to, **kw)
 
     def to_imf(self, imf_to="chabrier") -> "Collection":
+        """Apply ``to_imf`` to every entry."""
         return self._apply("to_imf", imf_to)
 
     def homogenize(self, cosmology="Planck18", delta=None, imf="chabrier", **kw) -> "Collection":
@@ -167,7 +174,7 @@ class Collection:
 
     def bibtex(self) -> str:
         """BibTeX entries for every entry in the collection."""
-        bib = (data_dir() / "references.bib").read_text()
+        bib = (data_dir() / "references.bib").read_text(encoding="utf-8")
         blocks = {}
         for blk in bib.split("\n@")[0:]:
             blk = blk if blk.startswith("@") else "@" + blk
@@ -181,7 +188,11 @@ class Collection:
         return "\n\n".join(blocks[k] for k in keys if k in blocks)
 
     def plot(self, quantity, ax=None, h_units=True, x="M", **kw):
-        """Plot ``quantity`` against mass (``x="M"``) or redshift (``x="z"``)."""
+        """Plot ``quantity`` against mass (``x="M"``) or redshift (``x="z"``).
+
+        Keywords go to :func:`barycon.plotting.plot_collection` (``universal``, ``legend``,
+        ``mark_incomplete``, ``include_hidden`` ...).
+        """
         from .plotting import plot_collection
         return plot_collection(self, quantity, ax=ax, h_units=h_units, x=x, **kw)
 
@@ -191,10 +202,22 @@ class Collection:
         return fit(self, model=model, quantity=quantity, **kw)
 
 
-def load(path=None, include_pending=False, validate=True) -> Collection:
-    """Load all entries shipped with the package (or from ``path``)."""
+def load(path=None, include_pending=False, validate=True, apply_default_cuts=True) -> Collection:
+    """Load all entries shipped with the package (or from ``path``).
+
+    Entries with a ``default_cut`` in their metadata (e.g. Bulbul2024: ``pcont < 0.5``) are cut
+    on load, and the cut is logged in their ``history``. ``apply_default_cuts=False`` keeps
+    every row; ``entry.select("...")`` then applies any other cut.
+    """
     base = Path(path) if path else data_dir()
     dirs = [base / "observations"] + ([base / "pending"] if include_pending else [])
     files = sorted(p for d in dirs if d.exists() for p in d.iterdir()
                    if p.suffix in (".ecsv", ".yaml", ".yml"))
-    return Collection(read_entry(f, validate=validate) for f in files)
+    entries = []
+    for f in files:
+        e = read_entry(f, validate=validate)
+        cut = e.meta.get("default_cut")
+        if apply_default_cuts and cut and isinstance(e, Dataset):
+            e = e.select(cut["expression"], note="default cut; load(apply_default_cuts=False) for all rows")
+        entries.append(e)
+    return Collection(entries)

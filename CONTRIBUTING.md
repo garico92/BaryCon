@@ -22,7 +22,8 @@ A maintainer will create the entry and ask you to review it.
 4. Fill in the metadata (see the checklist below) and the table.
 5. `barycon validate src/barycon/data/observations/YourEntry.ecsv` and `pytest`.
 6. Add the BibTeX to `src/barycon/data/references.bib` (key = id without suffix).
-7. Open the PR. CI validates the schema; a maintainer reviews it.
+7. Open the PR. CI validates every data file, runs `flake8`, the tests and a strict docs build;
+   a maintainer reviews it once they pass.
 
 ### Conventions (please read)
 * **Store values as published.** Do not rescale to another cosmology or h; record the authors' cosmology instead.
@@ -31,6 +32,9 @@ A maintainer will create the entry and ask you to review it.
 * Column names: `M_<delta>` (e.g. `M_500c`), `f_gas`, `f_star`, `f_bcg`, `f_b`, optional `z`, `name`. Keep any other useful column (temperature, radius, gas mass…).
 * One entry = one paper × one aperture. A second aperture gets a second file.
 * `extracted: true` if numbers were read off a figure.
+* Upper/lower limits on a fraction: the limit value in the quantity column, `upper`/`lower` in a
+  `<quantity>_limit` string column (empty for measurements), `nan` errors, and a
+  `limits: {confidence: 0.95}` metadata block. Limits are plotted with arrows and excluded from fits.
 
 ### Metadata checklist
 - [ ] `cosmology`: H0, Om0 (and Ode0) exactly as assumed in the paper
@@ -42,10 +46,15 @@ A maintainer will create the entry and ask you to review it.
 - [ ] `caveats`: anything a careful user must know
 - [ ] `overlaps_with`: entries sharing objects or measurements (to avoid double counting)
 
-## Status and verification
-`unverified` (default) → `verified` once an original author or a second maintainer has
-checked the entry against the paper (`verified_by`). `needs_check` flags a known open
-question; describe it in `caveats` and open an issue.
+Every metadata field is described in `src/barycon/schema.py` and in the documentation
+(https://garico92.github.io/BaryCon/data/schema.html), with a step-by-step guide at
+https://garico92.github.io/BaryCon/contributing/data.html.
+
+## Status
+Two values. `incomplete` (default for new entries, and for any entry with something missing or
+unclear, described in `caveats`; open an issue for it) and `complete`, once the metadata and the
+table have been checked against the paper and nothing needed is missing; who checked what is
+recorded in `changelog`.
 
 ## Code contributions
 Follow PEP 8 (`black`, line length 110; `flake8`), add tests for new functionality, update
@@ -54,6 +63,8 @@ docstrings and README, and write clear commit messages. Development setup:
 ```bash
 pip install -e ".[dev]"
 pytest                       # tests
+barycon validate src/barycon/data/observations/* templates/*
+flake8 src tests tools examples docs/conf.py docs/_ext   # settings in .flake8
 python -m build              # sdist + wheel (releases go to PyPI via .github/workflows/release.yml)
 ```
 

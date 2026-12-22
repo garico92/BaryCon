@@ -3,7 +3,7 @@ import pytest
 
 import barycon as bc
 from barycon import conversions as cv
-from barycon.dataset import Dataset, Relation
+from barycon.dataset import Dataset
 
 
 @pytest.fixture(scope="module")
@@ -55,6 +55,86 @@ def test_pure_h_change_is_exact():
 def test_omega_m_change_small_at_low_z():
     f = cv.cosmology_factors(0.05, {"H0": 70, "Om0": 0.3}, {"H0": 70, "Om0": 0.25})
     assert abs(f["mass"][0] - 1) < 0.01 and abs(f["f_gas"][0] - 1) < 0.01
+
+
+_FID = {"H0": 70, "Om0": 0.3}
+
+
+def test_pure_h_change_moves_aperture_when_mass_not_linear_in_distance():
+    # SZ-pressure + X-ray-density hydrostatic masses: p_M = 1/2, so s != 1 even for h alone
+    a = 70 / 67.66
+    f = cv.cosmology_factors(0.3, _FID, {"H0": 67.66, "Om0": 0.3}, mass_distance_exponent=0.5, alpha_M=0.9)
+    s = a ** (-0.5 / 2.1)
+    assert np.allclose(f["s"], s)
+    assert np.allclose(f["mass"], a**0.5 * s**0.9)
+    assert np.allclose(f["f_gas"], a**2.0 * s**0.3)
+
+
+def test_reference_density_follows_delta():
+    new = {"H0": 70, "Om0": 0.35}
+    # pure h: s = 1 for critical, mean and virial definitions alike
+    for d in ("500c", "200m", "vir"):
+        assert np.allclose(cv.cosmology_factors(0.5, _FID, {"H0": 67.66, "Om0": 0.3}, delta=d)["s"], 1.0)
+    # Omega_m change: 200m uses rho_m = Om(z) rho_c, not rho_c
+    fc = cv.cosmology_factors(1.0, _FID, new, delta="200c", alpha_M=0.9)
+    fm = cv.cosmology_factors(1.0, _FID, new, delta="200m", alpha_M=0.9)
+    a = fm["a"]
+    s_m = (a**-2 * 0.3 / 0.35) ** (1 / 2.1)  # rho_m ∝ Om0 h^2 (1+z)^3
+    assert np.allclose(fm["s"], s_m)
+    assert not np.allclose(fc["s"], fm["s"], rtol=1e-3)
+
+
+def test_power_law_aperture_matches_exact_nfw():
+    from scipy.optimize import brentq
+    m = lambda x: np.log1p(x) - x / (1 + x)  # noqa: E731
+    new = {"H0": 70, "Om0": 0.35}
+    for z, c500 in [(1.0, 2.0), (2.0, 4.0)]:
+        alpha = c500**2 / ((1 + c500) ** 2 * m(c500))
+        f = cv.cosmology_factors(z, _FID, new, alpha_M=alpha)
+        a = f["a"][0]
+        rr = cv.delta_threshold("500c", z, new)[0] / cv.delta_threshold("500c", z, _FID)[0]
+        s = brentq(lambda s: m(c500 * s) / m(c500) - a**2 * rr * s**3, 0.5, 2.0)
+        assert abs(f["mass"][0] / (a * m(c500 * s) / m(c500)) - 1) < 3e-4
+
+
+def test_nfw_mass_slope():
+    m = lambda x: np.log1p(x) - x / (1 + x)  # noqa: E731
+    # at 200c with a given c200 the slope is analytic
+    assert np.allclose(cv.nfw_mass_slope(1e14, 0.0, "200c", "Planck18", c=4.0), 16 / (25 * m(4.0)))
+    # Duffy+08: slope at r500c between 0.7 and 1.05, decreasing concentration -> steeper with mass
+    sl = cv.nfw_mass_slope(np.array([1e13, 1e14, 1e15]), 0.1, "500c", "Planck18")
+    assert np.all((sl > 0.7) & (sl < 1.05)) and sl[0] < sl[2]
+    f = cv.cosmology_factors([0.1, 0.1], _FID, "Planck18", mass=[1e13, 1e15])
+    assert np.allclose(f["alpha_M"], cv.nfw_mass_slope([1e13, 1e15], 0.1, "500c", _FID))
+
+
+def test_scaling_relation_E_exponent_and_calibration_redshift():
+    new = {"H0": 70, "Om0": 0.35}
+    z = 0.8
+    R = np.sqrt(0.35 * (1 + z) ** 3 + 0.65) / np.sqrt(0.3 * (1 + z) ** 3 + 0.7)
+    f0 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9)
+    f1 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9, mass_E_exponent=-1.0)
+    assert np.allclose(f1["Q"], f0["Q"] / R)
+    # calibration at the object's redshift: the relation moves like a direct mass, Q = a
+    f2 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9, mass_distance_exponent=1.4,
+                              mass_E_exponent=-1.0, mass_calibration_redshift=z)
+    assert np.allclose(f2["Q"], f0["a"]) and np.allclose(f2["mass"], f0["mass"])
+    # a pure-h change never sees E(z)
+    f3 = cv.cosmology_factors(z, _FID, {"H0": 67.66, "Om0": 0.3}, mass_E_exponent=-1.0)
+    assert np.allclose(f3["s"], 1.0)
+
+
+def test_gas_distance_exponent_from_metadata(col):
+    d = col["Vikhlinin2006"]
+    a = d.cosmology.h / 0.6766
+    tgt = {"H0": 67.66, "Om0": d.meta["cosmology"]["Om0"], "Ode0": 1 - d.meta["cosmology"]["Om0"]}
+    x = d.to_cosmology(tgt)
+    d2 = d._copy()
+    d2.meta["gas"] = {"distance_exponent": 2.0}  # SZ-derived gas densities
+    y = d2.to_cosmology(tgt)
+    assert np.allclose(np.asarray(x.table["f_gas"]) / np.asarray(d.table["f_gas"]), a**1.5, rtol=1e-6)
+    assert np.allclose(np.asarray(y.table["f_gas"]) / np.asarray(d.table["f_gas"]), a**1.0, rtol=1e-6)
+    assert "p_gas=2.0" in y.history[-1]
 
 
 def test_nfw_round_trip_and_known_ratio():
@@ -113,10 +193,22 @@ def test_to_table(col):
 
 
 # --------------------------------------------------------------- relations
-def test_popesso_matches_published_formula(col):
+def test_write_keeps_non_ascii_as_utf8(col, tmp_path):
+    # astropy and PyYAML escape non-ASCII metadata ("Aric\\xF2"); the writers store it as UTF-8
+    col["Sun2009"].write(tmp_path / "x.ecsv")
+    txt = (tmp_path / "x.ecsv").read_text(encoding="utf-8")
+    assert "G. Aricò" in txt and "\\xF2" not in txt
+    col["Popesso2024"].write(tmp_path / "p.yaml")
+    assert "G. Aricò" in (tmp_path / "p.yaml").read_text(encoding="utf-8")
+
+
+def test_popesso_matches_digitised_fit(col):
     r = col["Popesso2024"]
-    M = np.array([1e13, 3e14])
-    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.39)
+    M = np.array([1e13, 1e14, 3e14])
+    # published A of Eq. 4 with the slope refitted to the best-fit curve of Fig. 8 (0.39 is rounded)
+    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.3883, rtol=1e-4)
+    # within the rounding of the published slope, f_gas = 2.23e-7 M^0.39 (5.6% higher at 1e14)
+    assert np.allclose(r.evaluate(M, "f_gas"), 2.23e-7 * M**0.39, rtol=0.07)
     lo, mid, hi = r.evaluate(np.array([1e15]), "f_gas", n_samples=4000)
     assert (hi - lo)[0] / mid[0] < 0.3  # error band anchored at the 1e14 pivot, not at M = 1 Msun
 
@@ -145,8 +237,10 @@ def test_ettori_total_mass_from_r500(col):
     assert np.all(np.isfinite(t["z"])) and len(t) == 44
 
 
-def test_vikhlinin_h071(col):
-    assert col["Vikhlinin2006"].meta["cosmology"]["H0"] == 71.0
+def test_vikhlinin_h072(col):
+    """The journal version (ApJ 640, 691, Sect. 1) uses h = 0.72; the arXiv v1 used 0.71."""
+    for i in ("Vikhlinin2006", "Vikhlinin2006_2500c"):
+        assert col[i].meta["cosmology"]["H0"] == 72.0
 
 
 def test_bulbul_units(col):
@@ -161,7 +255,8 @@ def test_power_law_recovers_truth():
     M = 10 ** rng.uniform(13.5, 15, 200)
     f = 0.12 * (M / 3e14) ** 0.25
     err = 0.05 * f
-    t = Table({"M_500c": M, "f_gas": f * (1 + 0.05 * rng.standard_normal(M.size)), "f_gas_lo": err, "f_gas_hi": err})
+    fobs = f * (1 + 0.05 * rng.standard_normal(M.size))
+    t = Table({"M_500c": M, "f_gas": fobs, "f_gas_lo": err, "f_gas_hi": err})
     meta = dict(bc.load()["Arnaud2007"].meta, id="Mock2026")
     d = Dataset(t, meta)
     r = bc.fit(d, "power_law", pivot=3e14, h_units=False)
@@ -212,8 +307,8 @@ def test_baryonfractions_keyed_by_id(col):
         bf.fit(["Wicker2023", "Vikhlinin2006_2500c"])  # mixed apertures
     with pytest.raises(ValueError):
         bf.plot(sources=["wicker_2022"])  # old-style keys are gone
-    # Vikhlinin: h = 0.71 and Planck18 rescaling, f_gas ∝ h^-3/2
-    expect = np.asarray(col["Vikhlinin2006"].table["f_gas"])[0] * (0.71 / bf.hubble) ** 1.5
+    # Vikhlinin: h = 0.72 and Planck18 rescaling, f_gas ∝ h^-3/2
+    expect = np.asarray(col["Vikhlinin2006"].table["f_gas"])[0] * (0.72 / bf.hubble) ** 1.5
     assert np.isclose(bf.gas_data["Vikhlinin2006"]["f_gas"][0], expect, rtol=5e-3)
 
 
