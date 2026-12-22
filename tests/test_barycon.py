@@ -46,7 +46,7 @@ def test_bibtex_for_every_entry(col):
 def test_pure_h_change_is_exact():
     f = cv.cosmology_factors(0.3, {"H0": 70, "Om0": 0.3}, {"H0": 67.66, "Om0": 0.3})
     r = 70 / 67.66
-    assert np.allclose(f["s"], 1.0)
+    assert np.allclose(f["aperture_ratio"], 1.0)
     assert np.allclose(f["mass"], r)          # M ∝ h^-1
     assert np.allclose(f["f_gas"], r**1.5)    # f_gas ∝ h^-3/2
     assert np.allclose(f["f_star"], r)        # f_star ∝ h^-1
@@ -61,27 +61,28 @@ _FID = {"H0": 70, "Om0": 0.3}
 
 
 def test_pure_h_change_moves_aperture_when_mass_not_linear_in_distance():
-    # SZ-pressure + X-ray-density hydrostatic masses: p_M = 1/2, so s != 1 even for h alone
-    a = 70 / 67.66
+    # SZ-pressure + X-ray-density hydrostatic masses: p_M = 1/2, so t != 1 even for h alone
+    s = 70 / 67.66
     f = cv.cosmology_factors(0.3, _FID, {"H0": 67.66, "Om0": 0.3}, mass_distance_exponent=0.5, alpha_M=0.9)
-    s = a ** (-0.5 / 2.1)
-    assert np.allclose(f["s"], s)
-    assert np.allclose(f["mass"], a**0.5 * s**0.9)
-    assert np.allclose(f["f_gas"], a**2.0 * s**0.3)
+    t = s ** (-0.5 / 2.1)
+    assert np.allclose(f["aperture_ratio"], t)
+    assert np.allclose(f["mass"], s**0.5 * t**0.9)
+    assert np.allclose(f["f_gas"], s**2.0 * t**0.3)
 
 
 def test_reference_density_follows_delta():
     new = {"H0": 70, "Om0": 0.35}
-    # pure h: s = 1 for critical, mean and virial definitions alike
+    # pure h: t = 1 for critical, mean and virial definitions alike
     for d in ("500c", "200m", "vir"):
-        assert np.allclose(cv.cosmology_factors(0.5, _FID, {"H0": 67.66, "Om0": 0.3}, delta=d)["s"], 1.0)
+        f = cv.cosmology_factors(0.5, _FID, {"H0": 67.66, "Om0": 0.3}, delta=d)
+        assert np.allclose(f["aperture_ratio"], 1.0)
     # Omega_m change: 200m uses rho_m = Om(z) rho_c, not rho_c
     fc = cv.cosmology_factors(1.0, _FID, new, delta="200c", alpha_M=0.9)
     fm = cv.cosmology_factors(1.0, _FID, new, delta="200m", alpha_M=0.9)
-    a = fm["a"]
-    s_m = (a**-2 * 0.3 / 0.35) ** (1 / 2.1)  # rho_m ∝ Om0 h^2 (1+z)^3
-    assert np.allclose(fm["s"], s_m)
-    assert not np.allclose(fc["s"], fm["s"], rtol=1e-3)
+    s = fm["distance_ratio"]
+    t_m = (s**-2 * 0.3 / 0.35) ** (1 / 2.1)  # rho_m ∝ Om0 h^2 (1+z)^3
+    assert np.allclose(fm["aperture_ratio"], t_m)
+    assert not np.allclose(fc["aperture_ratio"], fm["aperture_ratio"], rtol=1e-3)
 
 
 def test_power_law_aperture_matches_exact_nfw():
@@ -91,10 +92,10 @@ def test_power_law_aperture_matches_exact_nfw():
     for z, c500 in [(1.0, 2.0), (2.0, 4.0)]:
         alpha = c500**2 / ((1 + c500) ** 2 * m(c500))
         f = cv.cosmology_factors(z, _FID, new, alpha_M=alpha)
-        a = f["a"][0]
+        s = f["distance_ratio"][0]
         rr = cv.delta_threshold("500c", z, new)[0] / cv.delta_threshold("500c", z, _FID)[0]
-        s = brentq(lambda s: m(c500 * s) / m(c500) - a**2 * rr * s**3, 0.5, 2.0)
-        assert abs(f["mass"][0] / (a * m(c500 * s) / m(c500)) - 1) < 3e-4
+        t = brentq(lambda t: m(c500 * t) / m(c500) - s**2 * rr * t**3, 0.5, 2.0)
+        assert abs(f["mass"][0] / (s * m(c500 * t) / m(c500)) - 1) < 3e-4
 
 
 def test_nfw_mass_slope():
@@ -115,25 +116,25 @@ def test_scaling_relation_E_exponent_and_calibration_redshift():
     f0 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9)
     f1 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9, mass_E_exponent=-1.0)
     assert np.allclose(f1["Q"], f0["Q"] / R)
-    # calibration at the object's redshift: the relation moves like a direct mass, Q = a
+    # calibration at the object't redshift: the relation moves like a direct mass, Q = lambda
     f2 = cv.cosmology_factors(z, _FID, new, alpha_M=0.9, mass_distance_exponent=1.4,
                               mass_E_exponent=-1.0, mass_calibration_redshift=z)
-    assert np.allclose(f2["Q"], f0["a"]) and np.allclose(f2["mass"], f0["mass"])
+    assert np.allclose(f2["Q"], f0["distance_ratio"]) and np.allclose(f2["mass"], f0["mass"])
     # a pure-h change never sees E(z)
     f3 = cv.cosmology_factors(z, _FID, {"H0": 67.66, "Om0": 0.3}, mass_E_exponent=-1.0)
-    assert np.allclose(f3["s"], 1.0)
+    assert np.allclose(f3["aperture_ratio"], 1.0)
 
 
 def test_gas_distance_exponent_from_metadata(col):
     d = col["Vikhlinin2006"]
-    a = d.cosmology.h / 0.6766
+    s = d.cosmology.h / 0.6766
     tgt = {"H0": 67.66, "Om0": d.meta["cosmology"]["Om0"], "Ode0": 1 - d.meta["cosmology"]["Om0"]}
     x = d.to_cosmology(tgt)
     d2 = d._copy()
     d2.meta["gas"] = {"distance_exponent": 2.0}  # SZ-derived gas densities
     y = d2.to_cosmology(tgt)
-    assert np.allclose(np.asarray(x.table["f_gas"]) / np.asarray(d.table["f_gas"]), a**1.5, rtol=1e-6)
-    assert np.allclose(np.asarray(y.table["f_gas"]) / np.asarray(d.table["f_gas"]), a**1.0, rtol=1e-6)
+    assert np.allclose(np.asarray(x.table["f_gas"]) / np.asarray(d.table["f_gas"]), s**1.5, rtol=1e-6)
+    assert np.allclose(np.asarray(y.table["f_gas"]) / np.asarray(d.table["f_gas"]), s**1.0, rtol=1e-6)
     assert "p_gas=2.0" in y.history[-1]
 
 
