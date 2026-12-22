@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 — data 2026.12.0 (2026-12-17)
+## 0.1.1 — data 2026.12.0 (2026-12-22)
 ### Data: every entry checked against its paper (2026-12-17)
 - `status` is now `complete` or `incomplete` only; `verified_by` removed (who checked what, against
   which sections and tables, is in each entry's `changelog`). 24 entries `complete`; `incomplete`:
@@ -60,7 +60,11 @@
   cosmology), `gas.distance_exponent` (2.5 for X-ray, 2 for SZ-derived gas densities).
 - Documented that a pure change of h leaves the aperture unchanged only for `distance_exponent: 1`,
   and that hydrostatic masses from SZ pressure and X-ray density have `distance_exponent: 0.5`.
-- Derivation with numerical checks in `docs/notes/cosmology_rescaling.pdf`.
+- Derivation with numerical checks in `docs/notes/cosmology_rescaling.pdf` and in the docs;
+  notation: cosmologies $\mathcal{C}^{(1)}$ (published) and $\mathcal{C}^{(2)}$ (target), distance
+  ratio $s$, aperture ratio $t$, list of symbols.
+- **Breaking:** `cosmology_factors` returns the distance ratio as `distance_ratio` (was `a`) and
+  the angular aperture ratio as `aperture_ratio` (was `s`).
 
 ### Code and data conventions
 - Upper and lower limits: `<quantity>_limit` column (`upper`/`lower`/empty) plus a `limits`

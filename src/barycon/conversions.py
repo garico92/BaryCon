@@ -8,10 +8,13 @@ Physics summary (see ``docs/homologation.md`` and ``docs/notes/cosmology_rescali
 -------------------------------------------------------------------------------------------
 Observations measure quantities inside a fixed *angular* aperture :math:`\theta`.
 Changing cosmology at fixed redshift rescales the angular-diameter distance by
-:math:`a \equiv d_A^{\rm new}(z)/d_A^{\rm old}(z)` (the luminosity distance
-scales identically at fixed z), so that inside a fixed angle
+:math:`s \equiv d_A^{(2)}(z)/d_A^{(1)}(z)`, from the cosmology :math:`\mathcal{C}^{(1)}`
+(``cosmo_from``) to :math:`\mathcal{C}^{(2)}` (``cosmo_to``); the luminosity distance scales identically
+at fixed z. A quantity with distance exponent :math:`p` changes as :math:`X^{(2)}=s^p X^{(1)}`,
+so that inside a fixed angle
 
-* total mass :math:`M \to Q\,M` with :math:`Q = a^{p_M}\,(E^{\rm new}/E^{\rm old})^{\gamma}`;
+* total mass :math:`M^{(2)} = Q\,M^{(1)}` with :math:`Q = s^{p_M}\,\mathcal{E}^{\gamma}`,
+  :math:`\mathcal{E}\equiv E^{(2)}(z)/E^{(1)}(z)`;
   :math:`p_M = 1` for hydrostatic masses with spectroscopic temperatures, lensing
   (to first order) and dynamical masses, :math:`p_M = 1/2` for hydrostatic masses
   from SZ pressure and X-ray density; :math:`\gamma` is the explicit :math:`E(z)`
@@ -24,22 +27,22 @@ The overdensity radius is then re-solved, because the threshold
 :math:`\Delta\,\rho_{\rm ref}(z)` also changes (:math:`\rho_{\rm ref}=\rho_c`,
 :math:`\Omega_m(z)\rho_c`, or :math:`\Delta_{\rm vir}(z)\rho_c`). Writing
 :math:`M(<r) \propto r^{\alpha_M}` and :math:`f(<r) \propto r^{\eta}` locally
-around :math:`r_\Delta`, the new aperture is :math:`\theta_{\rm new} = s\,\theta_{\rm old}` with
+around :math:`r_\Delta`, the aperture becomes :math:`\theta_\Delta^{(2)} = t\,\theta_\Delta^{(1)}` with
 
-.. math:: s^{3-\alpha_M} = Q\,a^{-3}\,
-          \frac{\Delta\rho_{\rm ref}^{\rm old}(z)}{\Delta\rho_{\rm ref}^{\rm new}(z)},
+.. math:: t^{3-\alpha_M} = Q\,s^{-3}\,
+          \frac{\rho_{\rm ref}^{(1)}(z)}{\rho_{\rm ref}^{(2)}(z)},
 
-and :math:`M_\Delta \to Q\,s^{\alpha_M} M_\Delta`,
-:math:`f_{\rm gas} \to a^{p_{\rm gas}} Q^{-1} s^{\eta_{\rm gas}} f_{\rm gas}`,
-:math:`f_\star \to a^{2} Q^{-1} s^{\eta_\star} f_\star`. By default
+and :math:`M_\Delta \to Q\,t^{\alpha_M} M_\Delta`,
+:math:`f_{\rm gas} \to s^{p_{\rm gas}} Q^{-1} t^{\eta_{\rm gas}} f_{\rm gas}`,
+:math:`f_\star \to s^{2} Q^{-1} t^{\eta_\star} f_\star`. By default
 :math:`\alpha_M` is the NFW slope at :math:`r_\Delta` for each halo
 (:func:`nfw_mass_slope`); :math:`\eta` is the slope of the *enclosed* fraction.
 
-For a pure change of :math:`h`, :math:`s=1` exactly **only if** :math:`Q\propto a`
+For a pure change of :math:`h`, :math:`t=1` exactly **only if** :math:`Q\propto s`
 (:math:`p_M=1`, :math:`\gamma` irrelevant), and then
 :math:`M\propto h^{-1}`, :math:`f_{\rm gas}\propto h^{-3/2}`,
 :math:`f_\star\propto h^{-1}` for any profile. For :math:`p_M\neq1`,
-:math:`s=a^{(p_M-1)/(3-\alpha_M)}` and the result depends on :math:`\alpha_M`.
+:math:`t=s^{(p_M-1)/(3-\alpha_M)}` and the result depends on :math:`\alpha_M`.
 """
 from __future__ import annotations
 
@@ -87,7 +90,10 @@ ETA_STAR_DEFAULT = 0.0
 
 
 def distance_ratio(z: ArrayLike, cosmo_from, cosmo_to) -> np.ndarray:
-    """:math:`d_A^{\\rm to}(z)/d_A^{\\rm from}(z)` (identical for :math:`d_L`)."""
+    """Distance ratio :math:`s = d_A^{(2)}(z)/d_A^{(1)}(z)`.
+
+    From ``cosmo_from`` (1) to ``cosmo_to`` (2); identical for :math:`d_L` at fixed redshift.
+    """
     c1, c2 = get_cosmology(cosmo_from), get_cosmology(cosmo_to)
     z = np.atleast_1d(np.asarray(z, dtype=float))
     zz = np.where(z <= 0, 1e-4, z)  # ratio is finite as z -> 0 (c/H0 limit)
@@ -140,9 +146,10 @@ def cosmology_factors(
     mass_calibration_redshift : float, optional
         Redshift :math:`z_c` of the sample that calibrated the relation, if the
         calibration masses themselves move with the cosmology (:math:`p=1`). Then
-        :math:`Q = a^{p_M}a_c^{1-p_M}(R/R_c)^{\gamma}` with :math:`R=E^{\rm new}/E^{\rm old}`,
-        which is :math:`a` at :math:`z=z_c`. ``None``: normalisation held fixed,
-        :math:`Q = a^{p_M}R^{\gamma}`.
+        :math:`Q = s^{p_M}s_c^{1-p_M}(\mathcal{E}/\mathcal{E}_c)^{\gamma}` with
+        :math:`\mathcal{E}=E^{(2)}/E^{(1)}` and :math:`s_c`, :math:`\mathcal{E}_c` at :math:`z_c`,
+        which is :math:`s` at :math:`z=z_c`. ``None``: normalisation held fixed,
+        :math:`Q = s^{p_M}\mathcal{E}^{\gamma}`.
     gas_distance_exponent : float
         :math:`p_{\rm gas}` in :math:`M_{\rm gas}(<\theta)\propto d_A^{p_{\rm gas}}`:
         5/2 from the X-ray emission measure, 2 from SZ pressure over X-ray temperature.
@@ -157,7 +164,8 @@ def cosmology_factors(
     Returns
     -------
     dict with keys ``mass``, ``f_gas``, ``f_star``, ``M_gas``, ``M_star``,
-    ``radius`` (physical), ``s`` (angular aperture ratio), ``a`` (distance ratio),
+    ``radius`` (physical), ``aperture_ratio`` (:math:`t`, angular aperture ratio),
+    ``distance_ratio`` (:math:`s`),
     ``Q`` (total-mass factor at fixed angle) and ``alpha_M`` (slope used).
     """
     c1, c2 = get_cosmology(cosmo_from), get_cosmology(cosmo_to)
@@ -166,17 +174,17 @@ def cosmology_factors(
     if M is not None:
         z = np.broadcast_to(z, np.broadcast_shapes(z.shape, M.shape)).copy()
         M = np.broadcast_to(M, z.shape)
-    a = distance_ratio(z, c1, c2)
+    dist_ratio = distance_ratio(z, c1, c2)
     pM = mass_distance_exponent
     R = c2.efunc(z) / c1.efunc(z)
     if mass_calibration_redshift is None:
-        Q = a**pM * R**mass_E_exponent
+        Q = dist_ratio**pM * R**mass_E_exponent
     else:
         zc = float(mass_calibration_redshift)
-        ac = distance_ratio(zc, c1, c2)
+        dist_ratio_c = distance_ratio(zc, c1, c2)
         Rc = c2.efunc(zc) / c1.efunc(zc)
-        Q = a**pM * ac ** (1.0 - pM) * (R / Rc) ** mass_E_exponent
-    thr_ratio = delta_threshold(delta, z, c1) / delta_threshold(delta, z, c2)  # old/new
+        Q = dist_ratio**pM * dist_ratio_c ** (1.0 - pM) * (R / Rc) ** mass_E_exponent
+    thr_ratio = delta_threshold(delta, z, c1) / delta_threshold(delta, z, c2)  # rho_ref^(1) / rho_ref^(2)
     if alpha_M is None:
         if M is None:
             alpha = np.full(z.shape, ALPHA_M_DEFAULT)
@@ -187,19 +195,19 @@ def cosmology_factors(
         alpha = np.asarray(alpha_M(M), dtype=float)
     else:
         alpha = np.asarray(alpha_M, dtype=float)
-    s = (Q * a**-3.0 * thr_ratio) ** (1.0 / (3.0 - alpha))
+    ap_ratio = (Q * dist_ratio**-3.0 * thr_ratio) ** (1.0 / (3.0 - alpha))
     pg = gas_distance_exponent
     return {
-        "a": a,
-        "s": s,
+        "distance_ratio": dist_ratio,
+        "aperture_ratio": ap_ratio,
         "Q": Q,
         "alpha_M": np.broadcast_to(alpha, z.shape),
-        "mass": Q * s**alpha,
-        "radius": a * s,
-        "M_gas": a**pg * s ** (alpha + eta_gas),
-        "M_star": a**2.0 * s ** (alpha + eta_star),
-        "f_gas": a**pg / Q * s**eta_gas,
-        "f_star": a**2.0 / Q * s**eta_star,
+        "mass": Q * ap_ratio**alpha,
+        "radius": dist_ratio * ap_ratio,
+        "M_gas": dist_ratio**pg * ap_ratio ** (alpha + eta_gas),
+        "M_star": dist_ratio**2.0 * ap_ratio ** (alpha + eta_star),
+        "f_gas": dist_ratio**pg / Q * ap_ratio**eta_gas,
+        "f_star": dist_ratio**2.0 / Q * ap_ratio**eta_star,
     }
 
 

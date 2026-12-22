@@ -21,22 +21,25 @@ The full derivation, with numerical checks, is in {doc}`notes/cosmology_rescalin
 (also as a {download}`PDF <notes/cosmology_rescaling.pdf>`). Here is the summary.
 
 The observables are fluxes, surface brightnesses, temperatures and shears inside a fixed angle
-$\theta$. At fixed redshift, changing cosmology rescales the distances by
+$\theta$. A value $X^{(1)}$ published in the authors' cosmology $\mathcal{C}^{(1)}$ becomes $X^{(2)}$ in a
+target cosmology $\mathcal{C}^{(2)}$. At fixed redshift the distances change by
 
 $$
-a \equiv \frac{d_A^{\rm new}(z)}{d_A^{\rm old}(z)} = \frac{d_L^{\rm new}(z)}{d_L^{\rm old}(z)} .
+s \equiv \frac{d_A^{(2)}(z)}{d_A^{(1)}(z)} = \frac{d_L^{(2)}(z)}{d_L^{(1)}(z)} ,
 $$
 
-Inside a fixed angle,
+and a quantity with distance exponent $p$ changes as $X^{(2)}=s^{p}X^{(1)}$. Inside a fixed
+angle,
 
 $$
-M(<\theta) \to Q\,M,\qquad
-M_{\rm gas}(<\theta) \to a^{p_{\rm gas}}\,M_{\rm gas},\qquad
-M_\star(<\theta) \to a^{2}\,M_\star ,
+M^{(2)}(<\theta) = Q\,M^{(1)},\qquad
+M_{\rm gas}^{(2)}(<\theta) = s^{p_{\rm gas}}\,M_{\rm gas}^{(1)},\qquad
+M_\star^{(2)}(<\theta) = s^{2}\,M_\star^{(1)} ,
 $$
 
-with $Q = a^{p_M}\,(E^{\rm new}/E^{\rm old})^{\gamma}$ for the total mass. The exponents depend on how
-each quantity was measured, and are stored in the metadata:
+with $Q = s^{p_M}\,\mathcal{E}^{\gamma}$, $\mathcal{E}\equiv E^{(2)}(z)/E^{(1)}(z)$, for the total mass
+($p_M$ is its distance exponent, $\gamma$ the exponent of $E(z)$ in a scaling relation). The exponents
+depend on how each quantity was measured, and are stored in the metadata:
 
 | quantity | method | exponent | metadata |
 |---|---|---|---|
@@ -45,14 +48,14 @@ each quantity was measured, and are stored in the metadata:
 | $M$ | weak lensing ($M\propto D_l D_s/D_{ls}$; exact in $h$, first order in $\Omega_{\rm m}$) | $p_M=1$ | default |
 | $M$ | dynamical ($\sigma^2 R$) | $p_M=1$ | default |
 | $M$ | scaling relation $M\propto(\mathcal{O}\,d_A^k)^\beta E(z)^\gamma$, normalisation held fixed | $p_M=k\beta$ ($\approx1.4$ for $M$–$Y_X$, 0 for $M$–$T_X$) | `distance_exponent`, `E_exponent` |
-| $M$ | same relation, calibrated on direct masses at $z_c$ that move with the cosmology | $Q=a^{p_M}a_c^{1-p_M}(R/R_c)^\gamma$, $R=E^{\rm new}/E^{\rm old}$; $Q=a$ at $z=z_c$ | add `mass.calibration_redshift` |
+| $M$ | same relation, calibrated on direct masses at $z_c$ that move with the cosmology | $Q=s^{p_M}s_c^{1-p_M}(\mathcal{E}/\mathcal{E}_c)^\gamma$, $s_c$, $\mathcal{E}_c$ at $z_c$; $Q=s$ at $z=z_c$ | add `mass.calibration_redshift` |
 | $M_{\rm gas}$ | X-ray emission measure ($n\propto d_A^{-1/2}$) | $p_{\rm gas}=5/2$ | `gas.distance_exponent` (default 2.5) |
 | $M_{\rm gas}$ | SZ pressure / X-ray temperature ($n_e\propto d_A^{-1}$) | $p_{\rm gas}=2$ | `gas.distance_exponent: 2.0` |
 | $M_\star$ | luminosity × $M/L$ | 2 | – |
 
 A scaling relation whose normalisation was calibrated against direct masses in the authors'
 cosmology moves like a direct mass when the calibration is moved too: for a pure change of $h$,
-or at the calibration redshift, $Q=a$ exactly. This is why the default `distance_exponent: 1`
+or at the calibration redshift, $Q=s$ exactly. This is why the default `distance_exponent: 1`
 is kept for the scaling-relation entries; set `calibration_redshift` and `E_exponent` when the
 paper gives them, or `distance_exponent:` $k\beta$ when the normalisation is external (e.g. from
 simulations).
@@ -62,18 +65,18 @@ changes: $\rho_{\rm ref}=\rho_c\propto H^2(z)$ for `c` definitions,
 $\rho_{\rm ref}=\Omega_{\rm m}(z)\rho_c\propto\Omega_{\rm m,0}h^2(1+z)^3$ for `m` definitions, and
 $\Delta_{\rm vir}(z)\rho_c$ (Bryan & Norman 1998) for `vir`. With local slopes
 $M(<r)\propto r^{\alpha_M}$ and $f(<r)\propto r^{\eta}$ at $r_\Delta$, the aperture ratio
-$s=\theta_\Delta^{\rm new}/\theta_\Delta^{\rm old}$ satisfies
+$t=\theta_\Delta^{(2)}/\theta_\Delta^{(1)}$ satisfies
 
 $$
-s^{\,3-\alpha_M} = Q\,a^{-3}\,\frac{\Delta\rho_{\rm ref}^{\rm old}(z)}{\Delta\rho_{\rm ref}^{\rm new}(z)} ,
+t^{\,3-\alpha_M} = Q\,s^{-3}\,\frac{\rho_{\rm ref}^{(1)}(z)}{\rho_{\rm ref}^{(2)}(z)} ,
 $$
 
 so that
 
 $$
-M_\Delta \to Q\,s^{\alpha_M} M_\Delta ,\qquad
-f_{\rm gas} \to a^{p_{\rm gas}}\,Q^{-1}\,s^{\eta_{\rm gas}}\,f_{\rm gas} ,\qquad
-f_\star \to a^{2}\,Q^{-1}\,s^{\eta_\star}\,f_\star .
+M_\Delta^{(2)} = Q\,t^{\alpha_M} M_\Delta^{(1)} ,\qquad
+f_{\rm gas}^{(2)} = s^{p_{\rm gas}}\,Q^{-1}\,t^{\eta_{\rm gas}}\,f_{\rm gas}^{(1)} ,\qquad
+f_\star^{(2)} = s^{2}\,Q^{-1}\,t^{\eta_\star}\,f_\star^{(1)} .
 $$
 
 * $\alpha_M$ is, by default, the NFW slope at $r_\Delta$ for each halo,
@@ -85,11 +88,11 @@ $$
 * $\eta$ is the slope of the *enclosed* fraction $f(<r)$, not of the local density ratio
   (defaults $\eta_{\rm gas}=0.3$, $\eta_\star=0$).
 
-Because $|\ln s|\lesssim0.03$ for realistic changes, the slopes enter only through $\alpha_M\ln s$
-and $\eta\ln s$; the power law agrees with an exact NFW solution to better than $3\times10^{-4}$ in mass.
+Because $|\ln t|\lesssim0.03$ for realistic changes, the slopes enter only through $\alpha_M\ln t$
+and $\eta\ln t$; the power law agrees with an exact NFW solution to better than $3\times10^{-4}$ in mass.
 
 For a change of $h$ alone, $\rho_{\rm ref}\propto h^2$ for every definition and $E(z)$ does not
-change, so $s^{3-\alpha_M}=a^{p_M-1}$: **$s=1$ exactly only when $p_M=1$**, and then the familiar
+change, so $t^{3-\alpha_M}=s^{p_M-1}$: **$t=1$ exactly only when $p_M=1$**, and then the familiar
 scalings come out for any profile:
 
 $$
